@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base href="./">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOPHA — Central Gerencial</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --s0:#060810;--s1:#0C0F1A;--s2:#111525;--s3:#171C30;--s4:#1E243C;
+  --b1:#1A2038;--b2:#232B46;--b3:#2E3A5C;
+  --t1:#E4E9FF;--t2:#8E97BE;--t3:#545E82;--t4:#333C5A;
+  --ac:#4F8BF9;--ac2:#2D68E8;
+  --gr:#24D49A;--rd:#F4524D;--am:#F5A623;--pu:#9B7EF8;--cy:#1DCFEE;
+  --fh:'Syne',sans-serif;--fb:'DM Sans',sans-serif;
+  --r:10px;--r2:14px;--r3:18px;
+}
+body{font-family:var(--fb);background:var(--s0);color:var(--t1);min-height:100vh;overflow-x:hidden;font-size:13px;-webkit-font-smoothing:antialiased;line-height:1.5}
+.shell{display:grid;grid-template-columns:52px 1fr;grid-template-rows:56px 1fr;height:100vh;overflow:hidden}
+.topbar{grid-column:1/-1;background:var(--s1);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 20px;gap:14px;z-index:200;position:relative}
+.rail{background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:4px;overflow:hidden}
+.main{overflow-y:auto;overflow-x:hidden;background:var(--s0)}
+.logo{display:flex;align-items:center;gap:9px;margin-right:8px;text-decoration:none;flex-shrink:0}
+.logo-glyph{width:30px;height:30px;background:linear-gradient(140deg,var(--ac),var(--pu));border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:800;font-size:13px;color:#fff}
+.logo-wordmark{font-family:var(--fh);font-size:16px;font-weight:800;color:var(--t1);letter-spacing:-.3px;line-height:1}
+.logo-tagline{font-size:9px;color:var(--t3);margin-top:-1px;letter-spacing:.04em;text-transform:uppercase}
+.div-v{width:1px;height:22px;background:var(--b2);flex-shrink:0}
+.store-chip{display:flex;align-items:center;gap:7px;background:var(--s3);border:1px solid var(--b2);border-radius:var(--r);padding:5px 10px 5px 8px;cursor:pointer;max-width:240px}
+.store-chip:hover{border-color:var(--b3)}
+.store-dot{width:7px;height:7px;border-radius:50%;background:var(--gr);flex-shrink:0;box-shadow:0 0 6px rgba(36,212,154,.5)}
+.store-dot.off{background:var(--t4);box-shadow:none}
+.store-chip-name{font-size:12px;font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.store-chip-arr{color:var(--t3);font-size:10px;margin-left:4px;flex-shrink:0}
+.store-dd-wrap{position:relative}
+.store-dd{position:absolute;top:calc(100%+6px);left:0;background:var(--s2);border:1px solid var(--b2);border-radius:var(--r2);padding:6px;min-width:240px;z-index:600;display:none;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.store-dd.open{display:block}
+.sd-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:12px;color:var(--t2);transition:background .1s}
+.sd-item:hover{background:var(--s4);color:var(--t1)}.sd-item.cur{color:var(--ac)}
+.sd-dot{width:6px;height:6px;border-radius:50%;background:var(--b3);flex-shrink:0}
+.sd-item.cur .sd-dot{background:var(--gr)}
+.sd-foot{border-top:1px solid var(--b1);padding-top:6px;margin-top:4px}
+.tb-period{background:var(--s3);border:1px solid var(--b2);color:var(--t2);padding:5px 9px;border-radius:var(--r);font-size:11px;font-family:var(--fb);outline:none;cursor:pointer}
+.tb-period:focus{border-color:var(--ac)}
+.tb-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--r);border:1px solid var(--b2);background:var(--s3);color:var(--t2);font-size:11.5px;font-family:var(--fb);cursor:pointer;transition:all .13s;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--s4);color:var(--t1);border-color:var(--b3)}
+.btn-p{background:var(--ac2);border-color:var(--ac2);color:#fff}
+.btn-p:hover{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn svg{width:13px;height:13px;flex-shrink:0}
+.rail-item{position:relative;width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t4);transition:all .14s;flex-shrink:0}
+.rail-item:hover{background:var(--s3);color:var(--t2)}
+.rail-item.active{background:rgba(79,139,249,.12);color:var(--ac)}
+.rail-item svg{width:17px;height:17px}
+.rail-badge{position:absolute;top:-2px;right:-2px;font-size:8px;font-weight:700;background:var(--rd);color:#fff;border-radius:20px;padding:1px 4px;min-width:14px;text-align:center;line-height:1.4;border:1px solid var(--s1)}
+.rail-tip{position:absolute;left:calc(100%+10px);background:var(--s4);border:1px solid var(--b2);border-radius:7px;padding:5px 10px;font-size:11px;color:var(--t1);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .1s;z-index:700;font-weight:500}
+.rail-item:hover .rail-tip{opacity:1}
+.rail-sep{width:24px;height:1px;background:var(--b1);margin:4px 0;flex-shrink:0}
+.page{display:none;padding:22px;flex-direction:column;gap:16px;min-height:100%}
+.page.active{display:flex}
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r2);padding:16px}
+.card-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.card-title{font-family:var(--fh);font-size:13px;font-weight:600;color:var(--t1);letter-spacing:-.1px;display:flex;align-items:center;gap:7px}
+.card-sub{font-size:10.5px;color:var(--t3);margin-top:2px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r2);padding:14px 15px;position:relative;overflow:hidden;transition:border-color .18s,transform .18s}
+.kpi:hover{border-color:var(--b2);transform:translateY(-1px)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:var(--r2) var(--r2) 0 0}
+.kpi.ac::before{background:var(--ac)}.kpi.gr::before{background:var(--gr)}.kpi.rd::before{background:var(--rd)}.kpi.am::before{background:var(--am)}.kpi.pu::before{background:var(--pu)}.kpi.cy::before{background:var(--cy)}
+.kpi-lbl{font-size:10px;color:var(--t3);font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+.kpi-val{font-family:var(--fh);font-size:28px;font-weight:800;color:var(--t1);line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.kpi-sub{font-size:10px;color:var(--t4);margin-top:6px;line-height:1.4}
+.crit-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.crit{border-radius:var(--r2);padding:20px;position:relative;overflow:hidden;border:1px solid}
+.crit.red{background:linear-gradient(140deg,rgba(244,82,77,.08),rgba(244,82,77,.02));border-color:rgba(244,82,77,.22)}
+.crit.amber{background:linear-gradient(140deg,rgba(245,166,35,.07),rgba(245,166,35,.02));border-color:rgba(245,166,35,.2)}
+.crit-orb{position:absolute;width:160px;height:160px;border-radius:50%;right:-40px;top:-40px;pointer-events:none}
+.crit.red .crit-orb{background:radial-gradient(circle,rgba(244,82,77,.15),transparent 70%)}
+.crit.amber .crit-orb{background:radial-gradient(circle,rgba(245,166,35,.12),transparent 70%)}
+.crit-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;position:relative}
+.crit-name{font-family:var(--fh);font-size:14px;font-weight:700;color:var(--t1)}
+.crit-sub{font-size:10px;color:var(--t3);margin-top:2px;font-family:monospace}
+.crit-num{font-family:var(--fh);font-size:52px;font-weight:800;line-height:1;letter-spacing:-3px;font-variant-numeric:tabular-nums}
+.crit.red .crit-num{color:var(--rd)}.crit.amber .crit-num{color:var(--am)}
+.crit-details{margin-top:12px;display:flex;flex-direction:column;gap:4px}
+.crit-dl{display:flex;justify-content:space-between;font-size:11px;color:var(--t3);padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.crit-dl:last-child{border:none}
+.crit-dl span:last-child{color:var(--t2);font-weight:500;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.p-rd{background:rgba(244,82,77,.15);color:var(--rd);border:1px solid rgba(244,82,77,.25)}
+.p-am{background:rgba(245,166,35,.12);color:var(--am);border:1px solid rgba(245,166,35,.22)}
+.p-gr{background:rgba(36,212,154,.1);color:var(--gr);border:1px solid rgba(36,212,154,.18)}
+.p-ac{background:rgba(79,139,249,.1);color:var(--ac);border:1px solid rgba(79,139,249,.18)}
+.p-pu{background:rgba(155,126,248,.1);color:var(--pu);border:1px solid rgba(155,126,248,.18)}
+.insights-band{background:linear-gradient(100deg,rgba(155,126,248,.06),rgba(79,139,249,.04));border:1px solid rgba(155,126,248,.18);border-radius:var(--r2);padding:16px}
+.ib-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ib-chip{display:inline-flex;align-items:center;background:rgba(155,126,248,.15);border:1px solid rgba(155,126,248,.25);border-radius:20px;padding:3px 10px;font-size:9.5px;font-weight:700;color:var(--pu);letter-spacing:.06em;text-transform:uppercase;font-family:var(--fh)}
+.ib-ts{font-size:10.5px;color:var(--t4);margin-left:auto}
+.insight-list{display:flex;flex-direction:column;gap:5px}
+.insight{display:flex;align-items:flex-start;gap:8px;font-size:11.5px;color:var(--t2);padding:8px 11px;background:rgba(255,255,255,.025);border-radius:8px;border-left:2px solid;line-height:1.5}
+.insight.r{border-left-color:var(--rd);background:rgba(244,82,77,.04)}
+.insight.a{border-left-color:var(--am);background:rgba(245,166,35,.04)}
+.insight.g{border-left-color:var(--gr);background:rgba(36,212,154,.04)}
+.insight.b{border-left-color:var(--ac);background:rgba(79,139,249,.04)}
+.insight-em{font-size:13px;flex-shrink:0;margin-top:.5px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:3fr 2fr;gap:12px}
+.sem{display:flex;flex-direction:column;gap:5px}
+.sem-row{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--s2);border-radius:8px;border:1px solid var(--b1)}
+.sem-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sem-dot.g{background:var(--gr);box-shadow:0 0 6px rgba(36,212,154,.5)}
+.sem-dot.a{background:var(--am);box-shadow:0 0 6px rgba(245,166,35,.5)}
+.sem-dot.r{background:var(--rd);box-shadow:0 0 6px rgba(244,82,77,.5)}
+.sem-name{flex:1;font-size:11.5px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sem-days{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;flex-shrink:0}
+.sem-days.g{color:var(--gr)}.sem-days.a{color:var(--am)}.sem-days.r{color:var(--rd)}
+.rank{display:flex;flex-direction:column;gap:5px}
+.rank-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--s2);border-radius:8px;border:1px solid var(--b1)}
+.rank-n{font-size:10px;font-weight:700;color:var(--t4);width:16px;text-align:right;flex-shrink:0;font-family:var(--fh)}
+.rank-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;flex-shrink:0;font-family:var(--fh)}
+.rank-info{flex:1;min-width:0}
+.rank-name{font-size:11.5px;color:var(--t2);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-meta{font-size:10px;color:var(--t4);margin-top:1px}
+.rank-val{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;font-family:var(--fh);flex-shrink:0}
+.tbl-wrap{overflow-x:auto;margin-top:2px}
+table{width:100%;border-collapse:collapse}
+thead th{background:var(--s2);color:var(--t3);font-weight:500;padding:8px 12px;text-align:left;border-bottom:1px solid var(--b1);font-size:10px;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;font-family:var(--fh);position:sticky;top:0;z-index:2}
+tbody td{padding:9px 12px;border-bottom:1px solid var(--b1);color:var(--t2);vertical-align:middle;font-size:11.5px}
+tbody tr:hover td{background:rgba(255,255,255,.014)}
+tbody tr:last-child td{border-bottom:none}
+.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:var(--s2);border:1px solid var(--b1);border-radius:var(--r)}
+.fl{font-size:9.5px;font-weight:600;color:var(--t4);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;font-family:var(--fh)}
+.f-sel{background:var(--s1);border:1px solid var(--b2);color:var(--t2);padding:5px 9px;border-radius:8px;font-size:11px;font-family:var(--fb);outline:none;cursor:pointer}
+.f-sel:focus{border-color:var(--ac)}
+.f-inp{background:var(--s1);border:1px solid var(--b2);color:var(--t2);padding:5px 9px;border-radius:8px;font-size:11px;font-family:var(--fb);outline:none;flex:1;min-width:140px;max-width:240px}
+.f-inp:focus{border-color:var(--ac)}
+.f-inp::placeholder{color:var(--t4)}
+.dz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.dz{background:var(--s2);border:1.5px dashed var(--b2);border-radius:var(--r2);padding:22px 14px;text-align:center;cursor:pointer;transition:all .18s;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:110px}
+.dz:hover,.dz.ov{border-color:var(--ac);background:rgba(79,139,249,.05)}
+.dz.ok{border-style:solid;border-color:var(--gr);background:rgba(36,212,154,.04)}
+.dz input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.dz-icon{font-size:22px;margin-bottom:2px}
+.dz-name{font-size:11.5px;font-weight:600;color:var(--t1);font-family:var(--fh)}
+.dz-hint{font-size:10px;color:var(--t3);line-height:1.5;text-align:center}
+.dz-fn{font-size:10px;color:var(--gr);font-weight:500;word-break:break-all;line-height:1.3;margin-top:2px}
+.gauge-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 0 8px}
+.gauge-c{position:relative;width:190px;height:105px}
+.gauge-val{position:absolute;bottom:0;left:50%;transform:translateX(-50%);text-align:center}
+.gauge-pct{font-family:var(--fh);font-size:32px;font-weight:800;line-height:1;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
+.gauge-lbl{font-size:11px;color:var(--t3);margin-top:2px}
+.gauge-legend{display:flex;gap:14px;font-size:10.5px;color:var(--t3)}
+.fat-card{background:linear-gradient(140deg,rgba(36,212,154,.08),rgba(79,139,249,.04));border:1px solid rgba(36,212,154,.2);border-radius:var(--r2);padding:18px}
+.fat-num{font-family:var(--fh);font-size:36px;font-weight:800;color:var(--gr);letter-spacing:-1.5px;font-variant-numeric:tabular-nums;margin:6px 0 10px}
+.fat-row{display:flex;gap:20px;flex-wrap:wrap}
+.fat-item{font-size:11px;color:var(--t3)}
+.fat-item strong{color:var(--t2)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:900;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal{background:var(--s2);border:1px solid var(--b2);border-radius:var(--r3);padding:26px;width:440px;max-width:95vw;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-family:var(--fh);font-size:16px;font-weight:700;color:var(--t1)}
+.modal-x{cursor:pointer;color:var(--t3);font-size:18px;line-height:1}
+.modal-x:hover{color:var(--t1)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px;font-family:var(--fh)}
+.field input{width:100%;background:var(--s3);border:1px solid var(--b2);color:var(--t1);padding:10px 12px;border-radius:var(--r);font-size:13px;font-family:var(--fb);outline:none;transition:border-color .12s}
+.field input:focus{border-color:var(--ac)}
+.tag-cloud{display:flex;flex-wrap:wrap;gap:6px}
+.tag-bbl{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:500;background:var(--s3);border:1px solid var(--b2);color:var(--t2);cursor:pointer;transition:all .13s;display:flex;align-items:center;gap:5px}
+.tag-bbl:hover,.tag-bbl.sel{background:rgba(155,126,248,.1);border-color:rgba(155,126,248,.28);color:var(--pu)}
+.tag-ct{font-size:9.5px;opacity:.65}
+.hist-list{display:flex;flex-direction:column;gap:6px}
+.hist-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--s2);border-radius:8px;border:1px solid var(--b1)}
+.hist-info{flex:1;min-width:0}
+.hist-fn{font-size:12px;color:var(--t2);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-meta{font-size:10px;color:var(--t4);margin-top:1.5px}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--s4);border:1px solid var(--b2);border-radius:var(--r);padding:11px 15px;font-size:12px;color:var(--t1);z-index:9999;transform:translateY(10px);opacity:0;transition:all .22s;max-width:280px;line-height:1.4;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{border-color:rgba(36,212,154,.35);color:var(--gr)}
+.toast.err{border-color:rgba(244,82,77,.35);color:var(--rd)}
+.pb{height:3px;background:var(--s4);border-radius:2px;overflow:hidden}
+.pb-fill{height:100%;border-radius:2px;transition:width .5s}
+.alert-note{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.18);border-radius:var(--r);font-size:11px;color:var(--t3);line-height:1.6}
+.alert-note strong{color:var(--am)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+@media(max-width:900px){.crit-row,.g2,.g3{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <a class="logo" href="#"><div class="logo-glyph">SP</div><div><div class="logo-wordmark">SOPHA</div><div class="logo-tagline">Central Gerencial</div></div></a>
+  <div class="div-v"></div>
+  <div class="store-dd-wrap" id="storeDDWrap">
+    <div class="store-chip" id="storeChip" onclick="toggleDD()">
+      <div class="store-dot off" id="storeDot"></div>
+      <span class="store-chip-name" id="storeChipName">Selecionar loja…</span>
+      <span class="store-chip-arr">▾</span>
+    </div>
+    <div class="store-dd" id="storeDDMenu"></div>
+  </div>
+  <div class="div-v"></div>
+  <select class="tb-period" id="periodSel" onchange="onRefresh()">
+    <option value="all">Todo período</option>
+    <option value="30">Últimos 30 dias</option>
+    <option value="60">Últimos 60 dias</option>
+    <option value="90">Últimos 90 dias</option>
+  </select>
+  <div class="tb-r">
+    <button class="btn btn-p" onclick="doExportExcel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Excel</button>
+    <button class="btn" onclick="doExportCSV()">CSV</button>
+    <button class="btn" onclick="doPDF()">PDF</button>
+  </div>
+</header>
+
+<!-- RAIL -->
+<nav class="rail">
+  <div class="rail-item active" data-page="overview" onclick="goPage('overview',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><div class="rail-tip">Visão Geral</div></div>
+  <div class="rail-item" data-page="atrasos" onclick="goPage('atrasos',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div class="rail-badge" id="badgeAtr"></div><div class="rail-tip">Atrasos Reais</div></div>
+  <div class="rail-item" data-page="prorrogados" onclick="goPage('prorrogados',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><div class="rail-badge" id="badgePr"></div><div class="rail-tip">Prorrogados</div></div>
+  <div class="rail-item" data-page="etapas" onclick="goPage('etapas',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><div class="rail-tip">Etapas</div></div>
+  <div class="rail-item" data-page="vendedores" onclick="goPage('vendedores',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg><div class="rail-tip">Vendedores</div></div>
+  <div class="rail-item" data-page="etiquetas" onclick="goPage('etiquetas',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><div class="rail-tip">Etiquetas</div></div>
+  <div class="rail-item" data-page="iu" onclick="goPage('iu',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 8 12 12 14 14"/></svg><div class="rail-tip">Índice de Uso</div></div>
+  <div class="rail-sep"></div>
+  <div class="rail-item" data-page="importar" onclick="goPage('importar',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><div class="rail-tip">Importar</div></div>
+  <div class="rail-item" data-page="lojas" onclick="goPage('lojas',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><div class="rail-tip">Lojas</div></div>
+  <div class="rail-item" data-page="historico" onclick="goPage('historico',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><div class="rail-tip">Histórico</div></div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- PAGE: VISÃO GERAL -->
+<div class="page active" id="page-overview">
+  <div class="insights-band">
+    <div class="ib-hd"><div class="ib-chip">⚡ Análise Automática</div><span class="ib-ts" id="ibTs"></span></div>
+    <div class="insight-list" id="insightList"><div class="insight b"><span class="insight-em">👋</span><span>Bem-vindo. Cadastre uma loja e importe os relatórios para começar.</span></div></div>
+  </div>
+  <!-- Faturamento -->
+  <div class="fat-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <div>
+        <div style="font-family:var(--fh);font-size:11px;font-weight:600;color:var(--gr);text-transform:uppercase;letter-spacing:.08em">Faturamento — Projetos com Contrato</div>
+        <div style="font-size:10.5px;color:var(--t4);margin-top:2px">Projetos da Medição até Assistência · deduplificado por <strong>Número do Contrato</strong></div>
+      </div>
+      <span class="pill p-gr" id="fatContratos">0 contratos</span>
+    </div>
+    <div class="fat-num" id="fatValor">R$ –</div>
+    <div class="fat-row">
+      <div class="fat-item">Ticket médio: <strong id="fatTicket">–</strong></div>
+      <div class="fat-item">Sem contrato: <strong id="fatSemContrato" style="color:var(--am)">–</strong></div>
+      <div class="fat-item">Projetos ativos: <strong id="fatAtivos">–</strong></div>
+    </div>
+  </div>
+  <!-- Etapas críticas -->
+  <div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <span style="font-family:var(--fh);font-size:13px;font-weight:600;color:var(--t1)">Etapas Críticas</span>
+      <span style="font-size:10.5px;color:var(--t4)">— pelo relatório de etapas (projects_report)</span>
+    </div>
+    <div class="crit-row">
+      <div class="crit red"><div class="crit-orb"></div>
+        <div class="crit-head"><div><div class="crit-name">Pós-montagem</div><div class="crit-sub">review</div></div><span class="pill p-rd">Crítico</span></div>
+        <div class="crit-num" id="cReviewN">–</div>
+        <div class="crit-details">
+          <div class="crit-dl"><span>Sem tarefa no período</span><span id="cReviewST">–</span></div>
+          <div class="crit-dl"><span>Atrasos reais</span><span id="cReviewAtr">–</span></div>
+          <div class="crit-dl"><span>Tempo médio na etapa</span><span id="cReviewDays">–</span></div>
+        </div>
+      </div>
+      <div class="crit amber"><div class="crit-orb"></div>
+        <div class="crit-head"><div><div class="crit-name">Entrega</div><div class="crit-sub">deliver</div></div><span class="pill p-am">Atenção</span></div>
+        <div class="crit-num" id="cDeliverN">–</div>
+        <div class="crit-details">
+          <div class="crit-dl"><span>Sem tarefa no período</span><span id="cDeliverST">–</span></div>
+          <div class="crit-dl"><span>Atrasos reais</span><span id="cDeliverAtr">–</span></div>
+          <div class="crit-dl"><span>Tempo médio na etapa</span><span id="cDeliverDays">–</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- KPIs -->
+  <div>
+    <div style="font-family:var(--fh);font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Indicadores Operacionais</div>
+    <div class="kpi-grid">
+      <div class="kpi ac"><div class="kpi-lbl">Projetos Ativos</div><div class="kpi-val" id="kAtivos">–</div><div class="kpi-sub">Excluindo finished/canceled</div></div>
+      <div class="kpi rd"><div class="kpi-lbl">Atrasos Reais</div><div class="kpi-val" id="kAtrasos">–</div><div class="kpi-sub">alt=1 · vencido · não finalizado</div></div>
+      <div class="kpi rd"><div class="kpi-lbl">Atraso Crítico</div><div class="kpi-val" id="kCrit">–</div><div class="kpi-sub">Vencido + prorrogado (alt>1)</div></div>
+      <div class="kpi am"><div class="kpi-lbl">Prorrogadas</div><div class="kpi-val" id="kProrro">–</div><div class="kpi-sub">Vencimento alterado > 1</div></div>
+      <div class="kpi am"><div class="kpi-lbl">Tarefas Abertas</div><div class="kpi-val" id="kAbertas">–</div><div class="kpi-sub">Total sem finalização</div></div>
+      <div class="kpi gr"><div class="kpi-lbl">Em Dia</div><div class="kpi-val" id="kEmDia">–</div><div class="kpi-sub">Dentro do prazo</div></div>
+      <div class="kpi cy"><div class="kpi-lbl">Índice de Uso</div><div class="kpi-val" id="kIU">–</div><div class="kpi-sub" id="kIUsub">Aguardando dados</div></div>
+      <div class="kpi pu"><div class="kpi-lbl">Sem Tarefa*</div><div class="kpi-val" id="kST">–</div><div class="kpi-sub">Ativos sem tarefa aberta</div></div>
+    </div>
+  </div>
+  <!-- Charts -->
+  <div class="g2">
+    <div class="card"><div class="card-hd"><div><div class="card-title">Status das Tarefas</div></div></div><div style="position:relative;height:200px"><canvas id="cStatus"></canvas></div><div id="statusLeg" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:10.5px;color:var(--t3)"></div></div>
+    <div class="card"><div class="card-hd"><div><div class="card-title">Projetos por Etapa</div><div class="card-sub">Fonte: projects_report</div></div></div><div style="position:relative;height:200px"><canvas id="cEtapas"></canvas></div></div>
+  </div>
+  <div class="g3">
+    <div class="card"><div class="card-hd"><div><div class="card-title">⏱ Tempo Médio por Etapa</div><div class="card-sub">Calculado pelas colunas de data de transição do projects_report</div></div></div><div class="sem" id="semList"><div style="font-size:11.5px;color:var(--t4);padding:8px">Aguardando relatório de etapas…</div></div></div>
+    <div class="card"><div class="card-hd"><div><div class="card-title">Top Responsáveis</div><div class="card-sub">Por atrasos reais</div></div></div><div class="rank" id="rankList"><div style="font-size:11.5px;color:var(--t4);text-align:center;padding:8px">Sem dados</div></div></div>
+  </div>
+  <div class="card"><div class="card-hd"><div><div class="card-title">Evolução Mensal</div><div class="card-sub">Atrasos e críticos por mês do vencimento original</div></div></div><div style="position:relative;height:180px"><canvas id="cEvo"></canvas></div></div>
+</div>
+
+<!-- PAGE: ATRASOS -->
+<div class="page" id="page-atrasos">
+  <div class="insights-band" style="background:rgba(244,82,77,.04);border-color:rgba(244,82,77,.2)">
+    <div class="ib-hd"><div class="ib-chip" style="background:rgba(244,82,77,.14);border-color:rgba(244,82,77,.28);color:var(--rd)">⚠️ Critério de Atraso Real</div></div>
+    <p style="font-size:11.5px;color:var(--t3);line-height:1.7">Tarefas que satisfazem <strong>todas</strong> as condições:<br>
+    1. <strong>Finalizado em</strong> está vazio (tarefa não concluída)<br>
+    2. <strong>Vencimento atual</strong> anterior à data de hoje<br>
+    ∙ <span style="color:var(--am)">Atrasado</span> = Vencimento alterado = 0 (nunca prorrogado)<br>
+    ∙ <span style="color:var(--rd)">Atraso Crítico</span> = Vencimento alterado &gt; 0 (venceu mesmo após prorrogação)</p>
+  </div>
+  <div class="filters">
+    <span class="fl">Filtrar:</span>
+    <select class="f-sel" id="fAtrResp" onchange="renderAtrasos()"><option value="">Todos responsáveis</option></select>
+    <select class="f-sel" id="fAtrEtapa" onchange="renderAtrasos()"><option value="">Todas etapas</option></select>
+    <input class="f-inp" id="fAtrBusca" placeholder="Buscar cliente, tarefa ou projeto…" oninput="renderAtrasos()">
+    <span style="margin-left:auto;font-size:11px;color:var(--t4)" id="atrCount"></span>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Cliente</th><th>Subetapa (Tarefa)</th><th>Responsável</th><th>Etapa do Projeto</th><th>Vencimento Original</th><th>Alt.</th><th>Status</th><th>Dias em Atraso</th></tr></thead>
+      <tbody id="tbAtrasos"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- PAGE: PRORROGADOS -->
+<div class="page" id="page-prorrogados">
+  <div style="background:linear-gradient(120deg,rgba(245,166,35,.06),rgba(244,82,77,.04));border:1px solid rgba(245,166,35,.2);border-radius:var(--r2);padding:14px 16px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div class="ib-chip" style="background:rgba(245,166,35,.14);border-color:rgba(245,166,35,.28);color:var(--am)">🎭 Mascaramento Operacional</div></div>
+    <p style="font-size:11.5px;color:var(--t2);line-height:1.6">Tarefas com <strong>Vencimento alterado > 1</strong>. O prazo foi modificado ao menos uma vez — podem estar ocultando atrasos reais.</p>
+  </div>
+  <div class="kpi-grid" id="kpisProrro" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))"></div>
+  <div class="g2">
+    <div class="card"><div class="card-hd"><div class="card-title">Mais Prorrogadas</div></div><div style="position:relative;height:220px"><canvas id="cProrroBar"></canvas></div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">Clientes Reincidentes</div></div><div class="rank" id="rankProrro"><div style="font-size:11.5px;color:var(--t4);text-align:center;padding:8px">Sem dados</div></div></div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><div><div class="card-title">Detalhamento</div><div class="card-sub" id="prorroSub"></div></div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Subetapa</th><th>Responsável</th><th>Etapa</th><th>Venc. Original</th><th>Alterações</th><th>Status</th></tr></thead><tbody id="tbProrro"></tbody></table></div>
+  </div>
+</div>
+
+<!-- PAGE: ETAPAS -->
+<div class="page" id="page-etapas">
+  <div class="alert-note"><span>⚠️</span><span>O <strong>projects_report</strong> inclui projetos antigos ainda abertos + criados/concluídos/cancelados no período. Use as colunas de data para segmentar.</span></div>
+  <div class="card"><div class="card-hd"><div><div class="card-title">Projetos por Etapa Atual</div><div class="card-sub">Fonte exclusiva: projects_report — Nome da etapa atual</div></div></div><div style="position:relative;height:250px"><canvas id="cFunil"></canvas></div></div>
+  <div class="card"><div class="card-hd"><div><div class="card-title">⏱ Tempo Entre Etapas — Semáforo</div><div class="card-sub">Calculado pelas colunas de data de transição (Data Venda→Medição, Data Medição→Executivo…)</div></div></div><div class="sem" id="semEtapas"><div style="font-size:11.5px;color:var(--t4);padding:8px">Aguardando dados…</div></div></div>
+  <div class="g2">
+    <div class="card"><div class="card-hd"><div class="card-title">Projetos Sem Tarefa por Etapa</div></div><div style="position:relative;height:200px"><canvas id="cSemTarefaEtapa"></canvas></div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">Distribuição Operacional</div></div><div style="position:relative;height:200px"><canvas id="cDistOp"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><div><div class="card-title">Detalhamento por Etapa</div><div class="card-sub" id="etapasSub"></div></div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Etapa</th><th>Sistema</th><th>Projetos</th><th>% Total</th><th>Tempo Médio</th><th>Sem Tarefa</th><th>Situação</th></tr></thead><tbody id="tbEtapas"></tbody></table></div>
+  </div>
+</div>
+
+<!-- PAGE: VENDEDORES -->
+<div class="page" id="page-vendedores">
+  <div class="insights-band" style="background:rgba(155,126,248,.04);border-color:rgba(155,126,248,.18)">
+    <div class="ib-hd"><div class="ib-chip">👥 Ranking de Vendedores</div></div>
+    <p style="font-size:11.5px;color:var(--t3);line-height:1.6">Faturamento = <strong>Valor do Investimento</strong> deduplificado por <strong>Número do Contrato</strong>. Fonte primária: projects_report (Vendedor responsável).</p>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-hd"><div class="card-title">💰 Faturamento por Vendedor</div></div><div style="position:relative;height:220px"><canvas id="cVendFat"></canvas></div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">📦 Projetos Ativos por Vendedor</div></div><div style="position:relative;height:220px"><canvas id="cVendCli"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><div class="card-title">Desempenho Completo</div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Vendedor</th><th>Projetos Ativos</th><th>Tarefas Abertas</th><th>Atrasos Reais</th><th>Prorrogadas</th><th>Faturamento</th><th>Ticket Médio</th></tr></thead><tbody id="tbVend"></tbody></table></div>
+  </div>
+</div>
+
+<!-- PAGE: ETIQUETAS -->
+<div class="page" id="page-etiquetas">
+  <div class="alert-note"><span>⚠️</span><span>O <strong>tag_management_reports</strong> inclui etiquetas abertas (independente de quando foram criadas) e finalizadas no período. Use <strong>Criado em</strong> para distinguir novas de antigas.</span></div>
+  <div class="card"><div class="card-hd"><div><div class="card-title">Filtro por Etiqueta</div><div class="card-sub">Selecione uma ou mais para filtrar</div></div></div><div class="tag-cloud" id="tagCloud"><div style="color:var(--t4);font-size:11.5px">Carregue o relatório de etiquetas (tag_management_reports)</div></div></div>
+  <div class="g2">
+    <div class="card"><div class="card-hd"><div class="card-title">Frequência por Etiqueta</div></div><div style="position:relative;height:220px"><canvas id="cTagsRank"></canvas></div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">Etiquetas por Etapa</div></div><div style="position:relative;height:220px"><canvas id="cTagsEtapa"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><div><div class="card-title">Detalhamento</div><div class="card-sub" id="tagsDetailSub"></div></div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Etiqueta</th><th>Projetos Únicos</th><th>Ocorrências</th><th>Etapas</th><th>% Total</th></tr></thead><tbody id="tbTags"></tbody></table></div>
+  </div>
+  <div class="card" id="tagClientsCard" style="display:none">
+    <div class="card-hd">
+      <div><div class="card-title" id="tagClientsTitle">Clientes</div><div class="card-sub" id="tagClientsSub"></div></div>
+      <button class="btn" onclick="clearTagClients()" style="flex-shrink:0">✕ Fechar</button>
+    </div>
+    <div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Projeto</th><th>Etapa Atual</th><th>Vendedor</th><th>Criado em</th></tr></thead><tbody id="tbTagClients"></tbody></table></div>
+  </div>
+</div>
+
+<!-- PAGE: IU -->
+<div class="page" id="page-iu">
+  <div class="g2">
+    <div class="card" style="display:flex;flex-direction:column;align-items:center">
+      <div class="card-hd" style="width:100%"><div class="card-title">Índice de Utilização</div></div>
+      <div class="gauge-wrap">
+        <div class="gauge-c"><canvas id="cGauge" width="190" height="105"></canvas><div class="gauge-val"><div class="gauge-pct" id="gaugePct" style="color:var(--gr)">–</div><div class="gauge-lbl" id="gaugeLbl">Sem dados</div></div></div>
+        <div class="gauge-legend"><span>🟢 ≥90% Excelente</span><span>🟡 ≥75% Bom</span><span>🔴 &lt;75% Atenção</span></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-hd"><div class="card-title">Evolução do IU</div></div><div style="position:relative;height:200px"><canvas id="cIUEvo"></canvas></div></div>
+  </div>
+  <div class="card"><div class="card-hd"><div class="card-title">Por Período / Loja</div></div><div class="tbl-wrap"><table><thead><tr><th>Loja</th><th>Período</th><th>IU (%)</th><th>Classificação</th></tr></thead><tbody id="tbIU"></tbody></table></div></div>
+</div>
+
+<!-- PAGE: IMPORTAR -->
+<div class="page" id="page-importar">
+  <div class="card">
+    <div class="card-hd"><div><div class="card-title">Importar Relatórios SophaWay</div><div class="card-sub">Arraste ou selecione os arquivos exportados do sistema</div></div></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+      <span style="font-size:11.5px;color:var(--t2);font-weight:500;font-family:var(--fh)">Loja:</span>
+      <select class="f-sel" id="upStoreSel" style="min-width:200px"><option value="">— Selecionar —</option></select>
+      <button class="btn btn-p" onclick="openModal()">+ Nova loja</button>
+    </div>
+    <div class="dz-grid">
+      <div class="dz" id="dz-stages" ondragover="dzOv(event)" ondragleave="dzLv(event)" ondrop="dzDrop(event,'stages')"><input type="file" accept=".xlsx,.xls,.csv" onchange="dzInput(event,'stages')"><div class="dz-icon" id="dzi-stages">📊</div><div class="dz-name">Etapas</div><div class="dz-hint">projects_report<br>.xlsx · .csv</div><div class="dz-fn" id="dzf-stages"></div></div>
+      <div class="dz" id="dz-tasks" ondragover="dzOv(event)" ondragleave="dzLv(event)" ondrop="dzDrop(event,'tasks')"><input type="file" accept=".xlsx,.xls,.csv" onchange="dzInput(event,'tasks')"><div class="dz-icon" id="dzi-tasks">📋</div><div class="dz-name">Tarefas</div><div class="dz-hint">substep_management_reports<br>.xlsx · .csv</div><div class="dz-fn" id="dzf-tasks"></div></div>
+      <div class="dz" id="dz-tags" ondragover="dzOv(event)" ondragleave="dzLv(event)" ondrop="dzDrop(event,'tags')"><input type="file" accept=".xlsx,.xls,.csv" onchange="dzInput(event,'tags')"><div class="dz-icon" id="dzi-tags">🏷️</div><div class="dz-name">Etiquetas</div><div class="dz-hint">tag_management_reports<br>.xlsx · .csv</div><div class="dz-fn" id="dzf-tags"></div></div>
+      <div class="dz" id="dz-iu" ondragover="dzOv(event)" ondragleave="dzLv(event)" ondrop="dzDrop(event,'iu')"><input type="file" accept=".xlsx,.xls,.csv" onchange="dzInput(event,'iu')"><div class="dz-icon" id="dzi-iu">📈</div><div class="dz-name">IU</div><div class="dz-hint">Índice de Utilização<br>.xlsx · .csv</div><div class="dz-fn" id="dzf-iu"></div></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px">
+      <button class="btn btn-p" onclick="processAll()">⚡ Processar e Salvar</button>
+      <button class="btn" onclick="clearDZ()">Limpar</button>
+      <span style="font-size:11px;color:var(--t4)" id="upProg"></span>
+    </div>
+  </div>
+  <div class="card" id="colMapCard" style="display:none">
+    <div class="card-hd"><div><div class="card-title">Colunas Detectadas</div><div class="card-sub" id="colMapSub"></div></div></div>
+    <div id="colMapGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:7px;margin-top:4px"></div>
+  </div>
+</div>
+
+<!-- PAGE: LOJAS -->
+<div class="page" id="page-lojas">
+  <div style="display:flex;gap:8px"><button class="btn btn-p" onclick="openModal()">+ Cadastrar Loja</button></div>
+  <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Nome</th><th>Código</th><th>Uploads</th><th>Último Import</th><th></th></tr></thead><tbody id="tbLojas"></tbody></table></div></div>
+</div>
+
+<!-- PAGE: HISTÓRICO -->
+<div class="page" id="page-historico">
+  <div class="filters">
+    <span class="fl">Filtrar:</span>
+    <select class="f-sel" id="hFiltLoja" onchange="renderHistorico()"><option value="">Todas as lojas</option></select>
+    <select class="f-sel" id="hFiltTipo" onchange="renderHistorico()"><option value="">Todos</option><option value="stages">Etapas</option><option value="tasks">Tarefas</option><option value="tags">Etiquetas</option><option value="iu">IU</option></select>
+  </div>
+  <div class="card"><div class="hist-list" id="histList"><div style="color:var(--t4);font-size:11.5px;padding:20px;text-align:center">Nenhum upload registrado</div></div></div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- MODAL -->
+<div class="overlay" id="modal" style="display:none" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-hd"><div class="modal-title">Cadastrar Nova Loja</div><span class="modal-x" onclick="closeModal()">✕</span></div>
+    <div class="field"><label>Nome da loja</label><input id="mName" placeholder="Ex: Todeschini Botafogo" autocomplete="off"></div>
+    <div class="field"><label>Código</label><input id="mCode" placeholder="Ex: BT01" autocomplete="off" style="max-width:120px"></div>
+    <div class="field"><label>Observações</label><input id="mNotes" placeholder="Cidade, gerente…" autocomplete="off"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-p" onclick="addStore()">Cadastrar</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+// ══════════════════════════════════════════
+// MAPA DE ETAPAS — SophaWay
+// ══════════════════════════════════════════
+var STAGE_MAP = {
+  'pre_purchase':'Pré-venda','purchase':'Venda','measurement':'Medição',
+  'project':'Executivo','factory':'Fabricação','deliver':'Entrega',
+  'assemble':'Montagem','review':'Pós-montagem',
+  'finished':'Concluído','canceled':'Cancelado','support':'Assistência Técnica'
+};
+var STAGE_ORDER = ['pre_purchase','purchase','measurement','project','factory','deliver','assemble','review','support'];
+var INACTIVE = ['finished','canceled']; // support = Assistência Técnica, deve aparecer como etapa ativa
+
+// Estado global
+var CH = {};
+var S = { stores:[], currentStore:null, uploads:{}, history:[] };
+var D = { stages:[], tasks:[], tags:[], iu:[] };
+var PF = { stages:null, tasks:null, tags:null, iu:null };
+var selTags = new Set();
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+function init() {
+  loadState(); buildDD(); renderLojas(); renderHistorico(); syncSelects();
+  Chart.defaults.color='#545E82'; Chart.defaults.borderColor='#1A2038';
+  if (S.currentStore && S.uploads[S.currentStore]) {
+    D = S.uploads[S.currentStore]; renderAll();
+  }
+}
+function loadState(){try{var d=localStorage.getItem('sopha5');if(d) Object.assign(S,JSON.parse(d));}catch(e){}}
+function saveState(){try{localStorage.setItem('sopha5',JSON.stringify(S));}catch(e){toast('Armazenamento cheio','err');}}
+
+// ══════════════════════════════════════════
+// NAVEGAÇÃO
+// ══════════════════════════════════════════
+function goPage(id,el){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.rail-item').forEach(function(n){n.classList.remove('active');});
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  var hooks={atrasos:renderAtrasos,prorrogados:renderProrrogados,etapas:renderEtapas,vendedores:renderVendedores,etiquetas:renderEtiquetas,iu:renderIU,historico:renderHistorico,lojas:renderLojas};
+  if(hooks[id]) hooks[id]();
+}
+
+// ══════════════════════════════════════════
+// STORE DROPDOWN
+// ══════════════════════════════════════════
+function toggleDD(){document.getElementById('storeDDMenu').classList.toggle('open');}
+document.addEventListener('click',function(e){if(!document.getElementById('storeDDWrap').contains(e.target)) document.getElementById('storeDDMenu').classList.remove('open');});
+
+function buildDD(){
+  var menu=document.getElementById('storeDDMenu');
+  var html=S.stores.map(function(s){return '<div class="sd-item '+(S.currentStore===s.id?'cur':'')+'" onclick="switchStore(\''+s.id+'\')"><div class="sd-dot"></div><span>'+s.name+'</span><span style="margin-left:auto;font-size:10px;color:var(--t4)">'+s.code+'</span></div>';}).join('');
+  html+='<div class="sd-foot"><button class="btn" style="width:100%;justify-content:center;font-size:11px" onclick="openModal()">+ Nova loja</button></div>';
+  menu.innerHTML=html;
+  var cur=S.stores.find(function(s){return s.id===S.currentStore;});
+  document.getElementById('storeChipName').textContent=cur?cur.name:'Selecionar loja…';
+  document.getElementById('storeDot').className='store-dot'+(cur?'':' off');
+}
+function switchStore(id){
+  S.currentStore=id; D=S.uploads[id]||{stages:[],tasks:[],tags:[],iu:[]};
+  saveState(); buildDD(); document.getElementById('storeDDMenu').classList.remove('open'); renderAll();
+}
+
+// ══════════════════════════════════════════
+// LOJAS
+// ══════════════════════════════════════════
+function openModal(){document.getElementById('modal').style.display='flex';}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function addStore(){
+  var name=document.getElementById('mName').value.trim();
+  var code=document.getElementById('mCode').value.trim();
+  var notes=document.getElementById('mNotes').value.trim();
+  if(!name){toast('Informe o nome','err');return;}
+  var id='s'+Date.now();
+  S.stores.push({id:id,name:name,code:code||id.slice(-4),notes:notes,created:new Date().toISOString()});
+  saveState(); buildDD(); syncSelects(); renderLojas(); closeModal();
+  ['mName','mCode','mNotes'].forEach(function(i){document.getElementById(i).value='';});
+  toast('Loja cadastrada: '+name,'ok');
+}
+function deleteStore(id){
+  if(!confirm('Remover loja e todos os dados?')) return;
+  S.stores=S.stores.filter(function(s){return s.id!==id;});
+  delete S.uploads[id];
+  if(S.currentStore===id){S.currentStore=null;D={stages:[],tasks:[],tags:[],iu:[]};}
+  saveState(); buildDD(); syncSelects(); renderLojas(); toast('Loja removida','ok');
+}
+function renderLojas(){
+  var b=document.getElementById('tbLojas');
+  if(!S.stores.length){b.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--t4);padding:28px">Nenhuma loja cadastrada</td></tr>';return;}
+  b.innerHTML=S.stores.map(function(s){
+    var ul=S.history.filter(function(h){return h.sid===s.id;}).length;
+    var last=S.history.filter(function(h){return h.sid===s.id;}).sort(function(a,b){return new Date(b.d)-new Date(a.d);})[0];
+    return '<tr><td style="font-weight:500;color:var(--t1)">'+s.name+'</td><td><span class="pill p-ac">'+s.code+'</span></td><td>'+ul+'</td><td style="color:var(--t4);font-size:11px">'+(last?fmtD(last.d):'–')+'</td><td><button class="btn" style="padding:3px 10px;font-size:10px" onclick="deleteStore(\''+s.id+'\')">Remover</button></td></tr>';
+  }).join('');
+}
+function syncSelects(){
+  var opts=S.stores.map(function(s){return '<option value="'+s.id+'">'+s.name+'</option>';}).join('');
+  document.getElementById('upStoreSel').innerHTML='<option value="">— Selecionar —</option>'+opts;
+  document.getElementById('hFiltLoja').innerHTML='<option value="">Todas as lojas</option>'+opts;
+}
+
+// ══════════════════════════════════════════
+// UPLOAD
+// ══════════════════════════════════════════
+function dzOv(e){e.preventDefault();e.currentTarget.classList.add('ov');}
+function dzLv(e){e.currentTarget.classList.remove('ov');}
+function dzDrop(e,t){e.preventDefault();e.currentTarget.classList.remove('ov');if(e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0],t);}
+function dzInput(e,t){if(e.target.files[0]) setFile(e.target.files[0],t);}
+function setFile(f,t){
+  PF[t]=f;
+  document.getElementById('dzi-'+t).textContent='✅';
+  document.getElementById('dzf-'+t).textContent=f.name.length>26?f.name.slice(0,23)+'…':f.name;
+  document.getElementById('dz-'+t).classList.add('ok');
+  toast('Carregado: '+f.name,'ok');
+}
+function clearDZ(){
+  PF={stages:null,tasks:null,tags:null,iu:null};
+  [['stages','📊'],['tasks','📋'],['tags','🏷️'],['iu','📈']].forEach(function(x){
+    document.getElementById('dzi-'+x[0]).textContent=x[1];
+    document.getElementById('dzf-'+x[0]).textContent='';
+    document.getElementById('dz-'+x[0]).classList.remove('ok');
+  });
+  document.getElementById('colMapCard').style.display='none';
+}
+async function processAll(){
+  var sid=document.getElementById('upStoreSel').value;
+  if(!sid){toast('Selecione a loja','err');return;}
+  if(!Object.values(PF).some(Boolean)){toast('Nenhum arquivo selecionado','err');return;}
+  var prog=document.getElementById('upProg');
+  prog.textContent='Processando…';
+  try{
+    var results=await Promise.all(Object.entries(PF).map(function(e){return e[1]?parseFile(e[1],e[0],sid):null;}));
+    if(!S.uploads[sid]) S.uploads[sid]={stages:[],tasks:[],tags:[],iu:[]};
+    results.filter(Boolean).forEach(function(r){S.uploads[sid][r.t]=r.data;});
+    S.currentStore=sid; D=S.uploads[sid];
+    saveState(); buildDD(); syncSelects(); renderLojas(); renderAll();
+    prog.textContent='✓ Processado com sucesso';
+    toast('Relatórios importados','ok');
+    setTimeout(function(){prog.textContent='';},4000);
+  }catch(e){prog.textContent='Erro: '+e.message;toast('Erro: '+e.message,'err');}
+}
+function parseFile(file,t,sid){
+  return new Promise(function(res,rej){
+    var rdr=new FileReader();
+    rdr.onload=function(e){
+      try{
+        var ext=file.name.split('.').pop().toLowerCase();
+        var rows;
+        if(ext==='csv') rows=parseCSV(e.target.result);
+        else{var wb=XLSX.read(e.target.result,{type:'binary',cellDates:true});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});}
+        var data=processRows(rows,t);
+        showColMap(rows,t);
+        S.history.unshift({sid:sid,sname:(S.stores.find(function(s){return s.id===sid;})||{name:sid}).name,t:t,fn:file.name,rows:rows.length,d:new Date().toISOString()});
+        if(S.history.length>300) S.history.pop();
+        res({t:t,data:data});
+      }catch(err){rej(err);}
+    };
+    rdr.onerror=function(){rej(new Error('Falha na leitura'));};
+    if(file.name.split('.').pop().toLowerCase()==='csv') rdr.readAsText(file,'UTF-8');
+    else rdr.readAsBinaryString(file);
+  });
+}
+function parseCSV(t){
+  var lines=t.split('\n').filter(function(l){return l.trim();});
+  if(lines.length<2) return [];
+  var sep=lines[0].includes(';')?';':',';
+  var hdr=lines[0].split(sep).map(function(h){return h.trim().replace(/^"|"$/g,'');});
+  return lines.slice(1).map(function(l){
+    var v=l.split(sep);var r={};
+    hdr.forEach(function(h,i){r[h]=v[i]?v[i].trim().replace(/^"|"$/g,''):'';});
+    return r;
+  });
+}
+function showColMap(rows,t){
+  if(!rows||!rows.length) return;
+  var keys=Object.keys(rows[0]);
+  var expected={
+    stages:['ID do projeto','Nome da Loja','Vendedor responsável','Nome Cliente','Número do Contrato','Valor do Investimento','Nome da etapa atual','Data Venda para Medição','Data Medição para Executivo','Data Executivo para Fabricação','Data Fabricação para Entrega','Data Entrega para Montagem','Data Montagem para Pos-Montagem','Data Pós-montagem para Concluído'],
+    tasks:['ID Linha do tempo','Linha do tempo','Contrato','Valor do investimento','Vendedor','Tarefa','Vencimento original','Vencimento atual','Data da última alteração','Vencimento alterado','Finalizado em (tarefa/idx19)','Responsável'],
+    tags:['Linha do tempo','Etiqueta','Vendedor','Etapa atual','Criado em'],
+    iu:['Loja','Período','IU']
+  };
+  var fields=expected[t]||[];
+  var card=document.getElementById('colMapCard');
+  var grid=document.getElementById('colMapGrid');
+  document.getElementById('colMapSub').textContent=t+' — '+keys.length+' colunas detectadas';
+  grid.innerHTML=fields.map(function(f){
+    var found=keys.find(function(k){return k.trim()===f||k.toLowerCase().includes(f.toLowerCase().split(' ')[0].toLowerCase());});
+    return '<div style="display:flex;align-items:center;gap:6px;padding:5px 9px;background:var(--s2);border-radius:7px;border:1px solid var(--b1);font-size:11px">'
+      +'<span style="color:'+(found?'var(--gr)':'var(--rd)')+'">'+( found?'✓':'✗')+'</span>'
+      +'<span style="color:'+(found?'var(--t2)':'var(--t4)')+'">'+f+'</span>'
+      +(found?'<span style="margin-left:auto;font-size:10px;color:var(--t4)">→ '+found+'</span>':'')
+      +'</div>';
+  }).join('');
+  card.style.display='';
+}
+
+// ══════════════════════════════════════════
+// PROCESSAMENTO DE DADOS
+// ══════════════════════════════════════════
+function fc(row,cands){
+  var keys=Object.keys(row);
+  for(var i=0;i<cands.length;i++){
+    var c=cands[i].toLowerCase().trim();
+    var f=keys.find(function(k){return k.toLowerCase().trim()===c;});
+    if(f!==undefined&&String(row[f]).trim()!=='') return row[f];
+  }
+  for(var j=0;j<cands.length;j++){
+    var cp=cands[j].toLowerCase().split(' ')[0];
+    var fp=keys.find(function(k){return k.toLowerCase().includes(cp);});
+    if(fp!==undefined&&String(row[fp]).trim()!=='') return row[fp];
+  }
+  return '';
+}
+function processRows(rows,t){
+  if(!rows.length) return [];
+  var map={stages:procStage,tasks:procTask,tags:procTag,iu:procIU};
+  return map[t]?rows.map(map[t]).filter(Boolean):rows;
+}
+
+// -- projects_report (versão atualizada) --
+// Colunas por posição fixa:
+//  0=ID da Linha do Tempo, 1=Nome da Loja, 2=Vendedor responsável, 3=Nome Cliente
+//  4=ID do Cliente, 5=Número do Contrato, 11=Valor do Investimento
+//  20=Nome da etapa atual
+//  28=Data Pré-venda para Venda (NOVA), 29=Data Venda para Medição
+//  30=Data Medição para Executivo, 31=Data Executivo para Fabricação
+//  32=Data Fabricação para Entrega, 33=Data Entrega para Montagem
+//  34=Data Montagem para Pos-Montagem, 35=Data Pós-montagem para Concluído
+function procStage(r){
+  var v=Object.values(r);
+  var id       = String(v[0]  || '');   // ID da Linha do Tempo
+  var loja     = String(v[1]  || '');   // Nome da Loja
+  var vendedor = String(v[2]  || '');   // Vendedor responsável
+  var cliente  = String(v[3]  || '');   // Nome Cliente
+  var contrato = String(v[5]  || '');   // Número do Contrato
+  var inv      = parseMoeda(v[11]);     // Valor do Investimento
+  var etapaRaw = String(v[20] || '');   // Nome da etapa atual
+  var etapa    = normEtapa(etapaRaw);
+  // Datas de transição entre etapas (nova versão com Pré-venda→Venda em idx 28)
+  var dPV  = parseD(v[28]); // Data Pré-venda para Venda (nova)
+  var dVM  = parseD(v[29]); // Data Venda para Medição
+  var dME  = parseD(v[30]); // Data Medição para Executivo
+  var dEF  = parseD(v[31]); // Data Executivo para Fabricação
+  var dFEn = parseD(v[32]); // Data Fabricação para Entrega
+  var dEnM = parseD(v[33]); // Data Entrega para Montagem
+  var dMP  = parseD(v[34]); // Data Montagem para Pos-Montagem
+  var dPC  = parseD(v[35]); // Data Pós-montagem para Concluído
+    // Tempo em cada etapa = diferença entre datas consecutivas
+  var tempos={};
+  if(dPV&&dVM)  tempos.purchase=daysBetween(dPV,dVM);      // Venda
+  if(dVM&&dME)  tempos.measurement=daysBetween(dVM,dME);   // Medição
+  if(dME&&dEF)  tempos.project=daysBetween(dME,dEF);       // Executivo
+  if(dEF&&dFEn) tempos.factory=daysBetween(dEF,dFEn);      // Fabricação
+  if(dFEn&&dEnM) tempos.deliver=daysBetween(dFEn,dEnM);    // Entrega
+  if(dEnM&&dMP) tempos.assemble=daysBetween(dEnM,dMP);     // Montagem
+  if(dMP&&dPC)  tempos.review=daysBetween(dMP,dPC);        // Pós-montagem
+  // Tempo atual na etapa (desde última transição conhecida)
+  var now=new Date();
+  var refDate=null;
+  if(etapa==='purchase')    refDate=dPV;
+  else if(etapa==='measurement') refDate=dVM;
+  else if(etapa==='project') refDate=dME;
+  else if(etapa==='factory') refDate=dEF;
+  else if(etapa==='deliver') refDate=dFEn;
+  else if(etapa==='assemble') refDate=dEnM;
+  else if(etapa==='review')  refDate=dMP||dEnM;
+  else if(etapa==='support') refDate=dPC;
+  var tempoAtual=refDate?daysBetween(refDate,now):null;
+  return {id:id,loja:loja,vendedor:vendedor,cliente:cliente,contrato:contrato,inv:inv,etapaRaw:etapaRaw,etapa:etapa,tempos:tempos,tempoAtual:tempoAtual};
+}
+
+// -- substep_management_reports (versão atualizada) --
+// Colunas por posição fixa:
+//  0=ID Cliente, 1=Cliente, 2=Contrato, 3=Valor investimento, 4=Data venda
+//  5=ID Linha do tempo, 6=Linha do tempo, 7=Etapa atual (IGNORAR - inconsistente)
+//  8=Finalizado em (PROJETO), 9=Loja, 10=Vendedor, 11=Departamento
+//  12=Tarefa, 13=Criado em, 14=Criada na etapa
+//  15=Vencimento original, 16=Vencimento atual, 17=Data última alteração
+//  18=Vencimento alterado (0=sem alteração, >0=alterado N vezes)
+//  19=Finalizado em (TAREFA — determina se está aberta)
+//  20=Tipo do Responsável, 21=Responsável, 22=Qtd de Responsáveis
+function procTask(r){
+  var now=new Date();
+  var v=Object.values(r);
+  var idProj    = String(v[5]  || '');   // ID Linha do tempo
+  var linha     = String(v[6]  || '');   // Linha do tempo
+  var cliente   = String(v[1]  || '');   // Cliente
+  var contrato  = String(v[2]  || '');   // Contrato
+  var inv       = parseMoeda(v[3]);      // Valor do investimento
+  var vendedor  = String(v[10] || '');   // Vendedor
+  // Etapa atual do relatório de tarefas é INCONSISTENTE — não usar para lógica
+  var subetapa  = String(v[12] || '');   // Tarefa
+  var vencOrig  = parseD(v[15]);         // Vencimento original
+  var vencAtual = parseD(v[16]);         // Vencimento atual (usa este para calcular atraso)
+  var alt       = parseInt(String(v[18]||'0').replace(/[^\d]/g,''))||0; // Vencimento alterado (0=nunca alterado)
+  var finTarefa = parseD(v[19]);         // Finalizado em (tarefa)
+  var tipoResp  = String(v[20] || '');   // Tipo do Responsável
+  var resp      = String(v[21] || '');   // Responsável
+
+  var isOpen = !finTarefa;
+  // Usa vencimento ATUAL (não original) para saber se está vencido
+  var vencRef  = vencAtual || vencOrig; // fallback para original se atual ausente
+  var isExpired = isOpen && vencRef && vencRef < now;
+  // Classificação usando nova lógica de colunas:
+  //   alt=0 → nunca alterado | alt>0 → foi prorrogado
+  //   Atrasado      = não finalizada + vencido + alt=0
+  //   Atraso Crítico= não finalizada + vencido + alt>0 (venceu mesmo após prorrogação)
+  //   Prorrogado    = não finalizada + não vencido + alt>0
+  //   Em Dia        = não finalizada + não vencido + alt=0
+  var isAtrasado = isExpired && alt === 0;
+  var isCrit     = isExpired && alt > 0;
+  var isProrro   = isOpen && !isExpired && alt > 0;
+  var status = 'Em Dia';
+  if (!isOpen)      status = 'Concluída';
+  else if (isCrit)  status = 'Atraso Crítico';
+  else if (isAtrasado) status = 'Atrasado';
+  else if (isProrro)   status = 'Prorrogado';
+  var daysLate = isExpired ? daysBetween(vencRef, now) : 0;
+  return {idProj:idProj,linha:linha,cliente:cliente,contrato:contrato,inv:inv,vendedor:vendedor,subetapa:subetapa,vencOrig:vencOrig,vencAtual:vencRef,alt:alt,finTarefa:finTarefa,resp:resp,tipoResp:tipoResp,status:status,daysLate:daysLate,isOpen:isOpen};
+}
+
+// -- tag_management_reports --
+function procTag(r){
+  var linha=fc(r,['Linha do tempo','Apelido Linha do tempo','Linha do Tempo']);
+  var cliente=fc(r,['Cliente','Nome Cliente']);
+  var etiqueta=fc(r,['Etiqueta','Tag','Label','Etiqueta ']);
+  var vendedor=fc(r,['Vendedor']);
+  var etapa=normEtapa(fc(r,['Etapa atual','Etapa']));
+  var criado=parseD(fc(r,['Criado em','Criado']));
+  var fin=parseD(fc(r,['Finalizado em','Finalizado']));
+  var resp=fc(r,['Responsável','Responsavel']);
+  return {linha:linha,cliente:cliente,etiqueta:etiqueta,vendedor:vendedor,etapa:etapa,criado:criado,fin:fin,resp:resp};
+}
+
+// -- IU --
+function procIU(r){
+  var loja=fc(r,['Loja','Nome da Loja','Nome Loja']);
+  var periodo=fc(r,['Período','Periodo','Mês','Mes','Data','Month']);
+  var iu=parseFloat(String(fc(r,['IU','Índice','Indice','Utilização','Utilization','Percentual','Valor'])||'0').replace(',','.'))||0;
+  return {loja:loja,periodo:periodo,iu:iu};
+}
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+function normEtapa(raw){
+  if(!raw) return '–';
+  var s=String(raw).trim();
+  // Direct system key match
+  if(STAGE_MAP[s]) return s;
+  // Exact Portuguese display name match (case-insensitive)
+  var inv=Object.entries(STAGE_MAP).find(function(e){return e[1].toLowerCase()===s.toLowerCase();});
+  if(inv) return inv[0];
+  // Normalize accents and spaces for fuzzy match
+  var lc=s.toLowerCase()
+    .replace(/[áàãâä]/g,'a').replace(/[éèêë]/g,'e').replace(/[íìîï]/g,'i')
+    .replace(/[óòõôö]/g,'o').replace(/[úùûü]/g,'u').replace(/[ç]/g,'c')
+    .replace(/[\s\-_]/g,'');
+  // SophaWay Portuguese names
+  if(lc==='prevenda'||lc.includes('prepurchase')) return 'pre_purchase';
+  if(lc==='venda'||lc==='purchase') return 'purchase';
+  if(lc.includes('medi')&&!lc.includes('execut')) return 'measurement';
+  if(lc.includes('execut')||lc.includes('projet')) return 'project';
+  if(lc.includes('fabri')||lc.includes('factor')) return 'factory';
+  if(lc.includes('entrega')||lc.includes('deliver')) return 'deliver';
+  // Montagem: must NOT contain 'pos' or the accent version
+  if(lc==='montagem'||lc==='assemble'||(lc.includes('montag')&&!lc.includes('pos')&&!lc.includes('posmont'))) return 'assemble';
+  // Pós-montagem: contains 'pos' + 'mont'
+  if((lc.includes('pos')&&lc.includes('mont'))||lc==='review') return 'review';
+  if(lc.includes('conclu')||lc.includes('finish')) return 'finished';
+  if(lc.includes('cancel')) return 'canceled';
+  if(lc.includes('suporte')||lc.includes('support')||lc.includes('assistencia')||lc.includes('assistência')) return 'support';
+  return s;
+}
+function stageLabel(k){return STAGE_MAP[k]||k;}
+function isInactive(k){return INACTIVE.includes(k);}
+function parseD(val){
+  if(!val&&val!==0) return null;
+  if(val instanceof Date&&!isNaN(val)) return val;
+  // Excel serial number (number type, not string)
+  if(typeof val==='number'&&val>1&&val<100000){
+    // Excel epoch: Jan 1 1900 = 1, but has leap year bug so use 25569 offset for Unix
+    var d=new Date(Math.round((val-25569)*86400000));
+    if(!isNaN(d.getTime())) return d;
+  }
+  var s=String(val).trim();
+  if(!s||s==='–'||s.toLowerCase()==='null'||s==='0'||s==='undefined') return null;
+  var d=new Date(s);
+  if(!isNaN(d.getTime())) return d;
+  // DD/MM/YYYY
+  var p=s.split(/[\/\.-]/);
+  if(p.length===3){
+    if(p[0].length===4) d=new Date(+p[0],p[1]-1,+p[2]);
+    else if(p[2].length===4) d=new Date(+p[2],p[1]-1,+p[0]);
+    else d=new Date(2000+parseInt(p[2]),p[1]-1,+p[0]);
+  }
+  return(d&&!isNaN(d.getTime()))?d:null;
+}
+function parseMoeda(v){
+  if(!v&&v!==0) return 0;
+  // If already a number, return directly
+  if(typeof v==='number') return v;
+  var s=String(v).replace(/[R$\s]/g,'').trim();
+  if(!s) return 0;
+  // Brazilian format: 1.234,56 (dot=thousand, comma=decimal)
+  if(s.includes(',')&&s.includes('.')) s=s.replace(/\./g,'').replace(',','.');
+  else if(s.includes(',')) s=s.replace(',','.');
+  return parseFloat(s)||0;
+}
+function daysBetween(a,b){
+  if(!a||!b) return 0;
+  return Math.max(0,Math.round((new Date(b)-new Date(a))/86400000));
+}
+function fmtMoeda(v){return 'R$\u00a0'+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtD(iso){try{return new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return iso;}}
+function ss(id,v){var e=document.getElementById(id);if(e) e.textContent=v;}
+function seedSelect(id,opts,blank){var el=document.getElementById(id);if(!el) return;var pv=el.value;el.innerHTML='<option value="">'+blank+'</option>'+opts.map(function(o){return '<option>'+o+'</option>';}).join('');if(pv) el.value=pv;}
+function mkChart(id,cfg){var el=document.getElementById(id);if(!el) return null;if(CH[id]) CH[id].destroy();CH[id]=new Chart(el,cfg);return CH[id];}
+function toast(msg,type){var t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(type?' '+type:'');t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},3500);}
+
+// ══════════════════════════════════════════
+// RENDER CONTROLLER
+// ══════════════════════════════════════════
+function renderAll(){
+  updateBadges();
+  renderOverview();
+  document.getElementById('ibTs').textContent=new Date().toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+  var resps=[...new Set(D.tasks.filter(function(t){return t.resp&&t.resp.length>1;}).map(function(t){return t.resp;}))];
+  var etapas=[...new Set(D.tasks.map(function(t){return stageLabel(t.etapaAtual);}).filter(Boolean))];
+  seedSelect('fAtrResp',resps,'Todos responsáveis');
+  seedSelect('fAtrEtapa',etapas,'Todas etapas');
+}
+function updateBadges(){
+  var atr=D.tasks.filter(function(t){return t.isOpen&&t.status==='Atrasado';}).length;
+  var pr=D.tasks.filter(function(t){return t.isOpen&&(t.status==='Prorrogado'||t.status==='Atraso Crítico');}).length;
+  document.getElementById('badgeAtr').textContent=atr||'';
+  document.getElementById('badgePr').textContent=pr||'';
+}
+function onRefresh(){if(S.currentStore) renderAll();}
+
+// ══════════════════════════════════════════
+// OVERVIEW
+// ══════════════════════════════════════════
+function renderOverview(){
+  // Projetos ativos = somente do relatório de etapas, excluindo inativos
+  var activeProjs=D.stages.filter(function(s){return !isInactive(s.etapa);});
+  var byEtapa={};
+  activeProjs.forEach(function(s){if(!byEtapa[s.etapa]) byEtapa[s.etapa]=[];byEtapa[s.etapa].push(s);});
+
+  // Faturamento — deduplificado por Número do Contrato
+  renderFaturamento(D.stages,activeProjs.length);
+
+  // Tarefas abertas
+  var openTasks=D.tasks.filter(function(t){return t.isOpen&&!isInactive(t.etapaAtual);});
+  var taskKeys=new Set(openTasks.map(function(t){return String(t.idProj).trim();}));
+  var atrReais=openTasks.filter(function(t){return t.status==='Atrasado';});
+  var crit=openTasks.filter(function(t){return t.status==='Atraso Crítico';});
+  var prorro=openTasks.filter(function(t){return t.status==='Prorrogado';});
+  var emDia=openTasks.filter(function(t){return t.status==='Em Dia';});
+  // Sem Tarefa = projeto ativo (do relatório de etapas) sem nenhuma tarefa
+  // aberta no relatório de tarefas. Cruzamento por ID do projeto.
+  // Um cliente pode ter múltiplos projetos — por isso usar ID, não nome.
+  var projComTarefaAberta=new Set(openTasks.map(function(t){return String(t.idProj).trim();}));
+  var semTarefa=activeProjs.filter(function(s){
+    return !projComTarefaAberta.has(String(s.id).trim());
+  }).length;
+
+  ss('kAtivos',activeProjs.length||'–');
+  ss('kAtrasos',atrReais.length||'–');
+  ss('kCrit',crit.length||'–');
+  ss('kProrro',prorro.length||'–');
+  ss('kAbertas',openTasks.length||'–');
+  ss('kEmDia',emDia.length||'–');
+  ss('kST',semTarefa||'–');
+  if(D.iu.length){var avgIU=Math.round(D.iu.reduce(function(a,b){return a+b.iu;},0)/D.iu.length);ss('kIU',avgIU+'%');ss('kIUsub',avgIU>=90?'✅ Excelente':avgIU>=75?'🟡 Bom':'🔴 Atenção');}
+
+  // Etapas críticas
+  var reviewList=byEtapa['review']||[];
+  var deliverList=byEtapa['deliver']||[];
+  ss('cReviewN',reviewList.length||0);
+  ss('cDeliverN',deliverList.length||0);
+  ss('cReviewST',reviewList.filter(function(s){return !projComTarefaAberta.has(String(s.id).trim());}).length);
+  ss('cDeliverST',deliverList.filter(function(s){return !projComTarefaAberta.has(String(s.id).trim());}).length);
+  ss('cReviewAtr',atrReais.filter(function(t){return t.etapaAtual==='review';}).length);
+  ss('cDeliverAtr',atrReais.filter(function(t){return t.etapaAtual==='deliver';}).length);
+  // Tempo médio atual nas etapas críticas
+  function avgDaysInList(list){var days=list.map(function(s){return s.tempoAtual;}).filter(function(x){return x!==null;});return days.length?Math.round(days.reduce(function(a,b){return a+b;},0)/days.length):null;}
+  var rD=avgDaysInList(reviewList),dD=avgDaysInList(deliverList);
+  ss('cReviewDays',rD!==null?rD+'d médios':'–');
+  ss('cDeliverDays',dD!==null?dD+'d médios':'–');
+
+  // Tempo médio por etapa (das colunas de transição)
+  var tempoMedio=calcTempoMedio(D.stages);
+  renderSem(tempoMedio,'semList');
+
+  // Rank responsáveis
+  var respMap=buildRespMap(openTasks);
+  renderRankList(Object.entries(respMap).sort(function(a,b){return(b[1].late+b[1].crit)-(a[1].late+a[1].crit);}));
+
+  // Charts
+  renderStatusChart([emDia.length,prorro.length,atrReais.length,crit.length]);
+  renderProjByEtapa(byEtapa);
+  renderEvoChart(D.tasks);
+  genInsights(activeProjs.length,atrReais,crit,prorro,tempoMedio,reviewList.length,deliverList.length,semTarefa,respMap);
+}
+
+// Etapas válidas para faturamento: da Medição até Assistência (excluindo Pré-venda e Venda)
+var FAT_ETAPAS = ['measurement','project','factory','deliver','assemble','review','support'];
+
+function renderFaturamento(stages,activeCount){
+  var cMap={};
+  // Somente projetos a partir da Medição (contrato já foi assinado)
+  var faturavel=stages.filter(function(s){return FAT_ETAPAS.includes(s.etapa)||isInactive(s.etapa);});
+  faturavel.forEach(function(s){
+    var k=String(s.contrato||'').trim();
+    if(!k||k==='0'||k==='-'||k==='null'||k==='undefined') return;
+    if(!cMap[k]||s.inv>cMap[k]) cMap[k]=s.inv;
+  });
+  var contratos=Object.keys(cMap);
+  var total=contratos.reduce(function(a,k){return a+cMap[k];},0);
+  var semC=stages.filter(function(s){var k=String(s.contrato||'').trim();return !k||k==='0'||k==='-'||k==='null';}).length;
+  ss('fatValor',total>0?fmtMoeda(total):'R$\u00a0–');
+  document.getElementById('fatContratos').textContent=contratos.length+' contrato'+(contratos.length!==1?'s':'');
+  ss('fatTicket',contratos.length>0?fmtMoeda(total/contratos.length):'–');
+  ss('fatSemContrato',semC);
+  ss('fatAtivos',activeCount);
+}
+
+function calcTempoMedio(stages){
+  var acc={measurement:[],project:[],factory:[],deliver:[],assemble:[],review:[]};
+  stages.forEach(function(s){Object.entries(s.tempos||{}).forEach(function(e){if(acc[e[0]]&&e[1]>0) acc[e[0]].push(e[1]);});});
+  var result={};
+  Object.entries(acc).forEach(function(e){if(e[1].length>0) result[e[0]]=Math.round(e[1].reduce(function(a,b){return a+b;},0)/e[1].length);});
+  return result;
+}
+
+function renderSem(avgMap,elId){
+  var el=document.getElementById(elId);if(!el) return;
+  var entries=STAGE_ORDER.filter(function(k){return avgMap[k]!==undefined;}).map(function(k){return[k,avgMap[k]];});
+  if(!entries.length){el.innerHTML='<div style="font-size:11.5px;color:var(--t4);padding:8px">Colunas de data de transição não encontradas no relatório de etapas.</div>';return;}
+  el.innerHTML=entries.map(function(x){
+    var k=x[0],d=x[1],c=d<7?'g':d<21?'a':'r';
+    return '<div class="sem-row"><div class="sem-dot '+c+'"></div><div class="sem-name">'+stageLabel(k)+'</div><div class="sem-days '+c+'">'+d+'d</div></div>';
+  }).join('');
+}
+
+function buildRespMap(tasks){
+  var m={};
+  tasks.filter(function(t){return t.resp&&t.resp.length>1;}).forEach(function(t){
+    if(!m[t.resp]) m[t.resp]={total:0,late:0,crit:0,pr:0};
+    m[t.resp].total++;
+    if(t.status==='Atrasado') m[t.resp].late++;
+    if(t.status==='Atraso Crítico') m[t.resp].crit++;
+    if(t.status==='Prorrogado') m[t.resp].pr++;
+  });
+  return m;
+}
+
+function renderRankList(entries){
+  var el=document.getElementById('rankList');if(!el) return;
+  if(!entries.length){el.innerHTML='<div style="font-size:11.5px;color:var(--t4);text-align:center;padding:8px">Sem dados</div>';return;}
+  var pal=['var(--rd)','var(--am)','var(--ac)','var(--pu)','var(--cy)','var(--gr)'];
+  el.innerHTML=entries.slice(0,7).map(function(x,i){
+    var name=x[0],d=x[1];
+    var ini=name.split(' ').filter(function(w){return w;}).map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase();
+    return '<div class="rank-row"><div class="rank-n">'+(i+1)+'</div>'
+      +'<div class="rank-av" style="background:'+pal[i]+'1A;color:'+pal[i]+'">'+ini+'</div>'
+      +'<div class="rank-info"><div class="rank-name">'+name+'</div><div class="rank-meta">'+d.total+' tarefas · '+d.late+' atr · '+d.crit+' crit · '+d.pr+' prr</div></div>'
+      +'<div class="rank-val" style="color:var(--rd)">'+(d.late+d.crit)+'</div></div>';
+  }).join('');
+}
+
+function genInsights(nAt,atr,crit,prr,tempo,revN,delN,semT,respMap){
+  var il=[];
+  if(!D.stages.length&&!D.tasks.length){document.getElementById('insightList').innerHTML='<div class="insight b"><span class="insight-em">👋</span><span>Bem-vindo. Cadastre uma loja e importe os relatórios para começar.</span></div>';return;}
+  if(crit.length>0){var p=nAt?Math.round(crit.length/nAt*100):0;il.push({c:'r',i:'🚨',t:crit.length+' tarefa'+(crit.length>1?'s':'')+' em atraso crítico — '+p+'% dos projetos afetados.'});}
+  if(atr.length>0) il.push({c:'r',i:'⚠️',t:atr.length+' atraso'+(atr.length>1?'s':'')+' real'+(atr.length>1?'is':'')+' (alt=1, vencido, sem finalização).'});
+  var maxE=Object.entries(tempo).sort(function(a,b){return b[1]-a[1];})[0];
+  if(maxE&&maxE[1]>21) il.push({c:'r',i:'⏰',t:'Gargalo em '+stageLabel(maxE[0])+': '+maxE[1]+' dias médios (acima de 21 dias).'});
+  else if(maxE&&maxE[1]>14) il.push({c:'a',i:'⏰',t:'Atenção: '+stageLabel(maxE[0])+' com '+maxE[1]+' dias médios.'});
+  if(prr.length>5) il.push({c:'a',i:'🎭',t:prr.length+' tarefas prorrogadas — possível mascaramento operacional.'});
+  if(revN>8) il.push({c:'r',i:'🔧',t:revN+' projetos em Pós-montagem (review) — etapa crítica.'});
+  if(delN>5) il.push({c:'a',i:'🚚',t:delN+' projetos em Entrega (deliver).'});
+  if(semT>0) il.push({c:'a',i:'👥',t:semT+' projeto'+(semT>1?'s':'')+' ativo'+(semT>1?'s':'')+' sem tarefa no período.*'});
+  if(D.iu.length){var avgIU=Math.round(D.iu.reduce(function(a,b){return a+b.iu;},0)/D.iu.length);if(avgIU<75) il.push({c:'r',i:'📉',t:'IU em '+avgIU+'% — abaixo do mínimo recomendado (75%).'});else if(avgIU>=90) il.push({c:'g',i:'✅',t:'Excelente IU: '+avgIU+'%.'});}
+  var topR=Object.entries(respMap).sort(function(a,b){return(b[1].late+b[1].crit)-(a[1].late+a[1].crit);})[0];
+  if(topR&&topR[1].late+topR[1].crit>4) il.push({c:'a',i:'👤',t:topR[0]+' concentra '+(topR[1].late+topR[1].crit)+' tarefas com atraso.'});
+  if(!il.length) il.push({c:'g',i:'✅',t:'Operação dentro dos parâmetros.'});
+  document.getElementById('insightList').innerHTML=il.map(function(x){return '<div class="insight '+x.c+'"><span class="insight-em">'+x.i+'</span><span>'+x.t+'</span></div>';}).join('');
+}
+
+// ══════════════════════════════════════════
+// CHARTS
+// ══════════════════════════════════════════
+function renderStatusChart(vals){
+  var labels=['Em Dia','Prorrogado','Atrasado','Atraso Crítico'],colors=['#24D49A','#F5A623','#F4524D','#C43E3E'];
+  var total=vals.reduce(function(a,b){return a+b;},0);
+  mkChart('cStatus',{type:'doughnut',data:{labels:labels,datasets:[{data:vals,backgroundColor:colors,borderWidth:0,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.label+': '+c.raw+' ('+(total?Math.round(c.raw/total*100):0)+'%)';}}}}}});
+  var leg=document.getElementById('statusLeg');
+  if(leg) leg.innerHTML=labels.map(function(l,i){return '<span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:'+colors[i]+';flex-shrink:0"></span>'+l+' '+vals[i]+'</span>';}).join('');
+}
+
+function renderProjByEtapa(byEtapa){
+  var order=STAGE_ORDER.concat(Object.keys(byEtapa).filter(function(k){return !STAGE_ORDER.includes(k)&&!isInactive(k);}));
+  var entries=order.filter(function(k){return byEtapa[k];}).map(function(k){return{k:k,n:byEtapa[k].length};});
+  mkChart('cEtapas',{type:'bar',data:{labels:entries.map(function(x){return stageLabel(x.k);}),datasets:[{label:'Projetos',data:entries.map(function(x){return x.n;}),backgroundColor:entries.map(function(x){return x.k==='review'?'#F4524D':x.k==='deliver'?'#F5A623':'#4F8BF9';}),borderRadius:5,borderWidth:0}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1A2038'},ticks:{color:'#545E82'}},y:{grid:{display:false},ticks:{color:'#8E97BE',font:{size:11}}}}}});
+}
+
+function renderEvoChart(tasks){
+  var now=new Date(),months=[];
+  for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({l:d.toLocaleString('pt-BR',{month:'short'})+'/'+d.getFullYear().toString().slice(2),m:d.getMonth(),y:d.getFullYear()});}
+  var aD=months.map(function(m){return tasks.filter(function(t){var d=t.vencOrig instanceof Date?t.vencOrig:null;return d&&d.getMonth()===m.m&&d.getFullYear()===m.y&&t.status==='Atrasado';}).length;});
+  var cD=months.map(function(m){return tasks.filter(function(t){var d=t.vencOrig instanceof Date?t.vencOrig:null;return d&&d.getMonth()===m.m&&d.getFullYear()===m.y&&t.status==='Atraso Crítico';}).length;});
+  mkChart('cEvo',{type:'line',data:{labels:months.map(function(m){return m.l;}),datasets:[{label:'Atrasadas',data:aD,borderColor:'#F4524D',backgroundColor:'rgba(244,82,77,.1)',fill:true,tension:.4,pointRadius:3,pointBackgroundColor:'#F4524D'},{label:'Crítico',data:cD,borderColor:'#9B7EF8',backgroundColor:'rgba(155,126,248,.08)',fill:true,tension:.4,pointRadius:3,pointBackgroundColor:'#9B7EF8',borderDash:[5,3]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#545E82',boxWidth:12,font:{size:11}}}},scales:{x:{grid:{color:'#1A2038'},ticks:{color:'#545E82'}},y:{grid:{color:'#1A2038'},ticks:{color:'#545E82'},beginAtZero:true}}}});
+}
+
+// ══════════════════════════════════════════
+// ATRASOS
+// ══════════════════════════════════════════
+function renderAtrasos(){
+  var resp=document.getElementById('fAtrResp')?document.getElementById('fAtrResp').value:'';
+  var etapa=document.getElementById('fAtrEtapa')?document.getElementById('fAtrEtapa').value:'';
+  var busca=(document.getElementById('fAtrBusca')?document.getElementById('fAtrBusca').value:'').toLowerCase();
+  // Atrasos = qualquer tarefa não finalizada com vencimento expirado (Atrasado + Atraso Crítico)
+  var tasks=D.tasks.filter(function(t){return t.isOpen&&(t.status==='Atrasado'||t.status==='Atraso Crítico');});
+  if(resp) tasks=tasks.filter(function(t){return t.resp===resp;});
+  if(etapa) tasks=tasks.filter(function(t){return stageLabel(t.etapaAtual)===etapa;});
+  if(busca) tasks=tasks.filter(function(t){return(t.cliente+t.subetapa+t.resp+t.linha).toLowerCase().includes(busca);});
+  tasks.sort(function(a,b){return b.daysLate-a.daysLate;});
+  ss('atrCount',tasks.length+' atraso'+(tasks.length!==1?'s':'')+' real'+(tasks.length!==1?'is':''));
+  document.getElementById('tbAtrasos').innerHTML=tasks.length
+    ?tasks.slice(0,500).map(function(t){return '<tr>'
+      +'<td style="color:var(--t1);font-weight:500">'+(t.cliente||'–')+'</td>'
+      +'<td>'+(t.subetapa||'–')+'</td>'
+      +'<td style="color:var(--t2)">'+(t.resp||'–')+'</td>'
+      +'<td><span class="pill p-ac">'+stageLabel(t.etapaAtual)+'</span></td>'
+      +'<td style="color:var(--t3);font-size:11px">'+(t.vencAtual instanceof Date?t.vencAtual.toLocaleDateString('pt-BR'):(t.vencOrig instanceof Date?t.vencOrig.toLocaleDateString('pt-BR'):'–'))+'</td>'
+      +'<td style="color:'+(t.alt>0?'var(--am)':'var(--t3)')+';font-variant-numeric:tabular-nums;text-align:center">'+t.alt+'</td>'
+      +'<td><span class="pill '+(t.status==='Atraso Crítico'?'p-rd':'p-am')+'">'+t.status+'</span></td>'
+      +'<td style="color:var(--rd);font-weight:800;font-variant-numeric:tabular-nums;font-family:var(--fh)">+'+t.daysLate+'d</td>'
+      +'</tr>';}).join('')
+    :'<tr><td colspan="8" style="text-align:center;color:var(--t4);padding:32px">Nenhum atraso com esses filtros</td></tr>';
+}
+
+// ══════════════════════════════════════════
+// PRORROGADOS
+// ══════════════════════════════════════════
+function renderProrrogados(){
+  var prr=D.tasks.filter(function(t){return t.isOpen&&(t.status==='Prorrogado'||t.status==='Atraso Crítico');});
+  var avgAlt=prr.length?Math.round(prr.reduce(function(a,b){return a+b.alt;},0)/prr.length*10)/10:0;
+  var maxAlt=prr.length?Math.max.apply(null,prr.map(function(t){return t.alt;})):0;
+  document.getElementById('kpisProrro').innerHTML=
+    '<div class="kpi am"><div class="kpi-lbl">Total Prorrogadas</div><div class="kpi-val">'+(prr.length||'–')+'</div></div>'
+    +'<div class="kpi rd"><div class="kpi-lbl">Atraso Crítico</div><div class="kpi-val">'+(D.tasks.filter(function(t){return t.isOpen&&t.status==='Atraso Crítico';}).length||'–')+'</div></div>'
+    +'<div class="kpi am"><div class="kpi-lbl">Prorrogado (sem atraso)</div><div class="kpi-val">'+(prr.filter(function(t){return t.status==='Prorrogado';}).length||'–')+'</div></div>'
+    +'<div class="kpi rd"><div class="kpi-lbl">Crítico c/ Prorrogação</div><div class="kpi-val">'+(prr.filter(function(t){return t.status==='Atraso Crítico';}).length||'–')+'</div></div>';
+  var byAlt=prr.slice().sort(function(a,b){return b.alt-a.alt;}).slice(0,10);
+  mkChart('cProrroBar',{type:'bar',data:{labels:byAlt.map(function(t){var s=t.subetapa||t.linha||'–';return s.length>18?s.slice(0,16)+'…':s;}),datasets:[{label:'Alterações',data:byAlt.map(function(t){return t.alt;}),backgroundColor:'#F5A623',borderRadius:4,borderWidth:0}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1A2038'},ticks:{color:'#545E82'}},y:{grid:{display:false},ticks:{color:'#8E97BE',font:{size:11}}}}}});
+  var cliMap={};
+  prr.forEach(function(t){var k=t.cliente||t.linha||'–';if(!cliMap[k]) cliMap[k]={c:0,max:0};cliMap[k].c++;cliMap[k].max=Math.max(cliMap[k].max,t.alt);});
+  var cliList=Object.entries(cliMap).sort(function(a,b){return b[1].c-a[1].c;});
+  document.getElementById('rankProrro').innerHTML=cliList.slice(0,7).map(function(x,i){
+    return '<div class="rank-row"><div class="rank-n">'+(i+1)+'</div>'
+      +'<div class="rank-av" style="background:rgba(245,166,35,.12);color:var(--am)">'+x[0].slice(0,2).toUpperCase()+'</div>'
+      +'<div class="rank-info"><div class="rank-name">'+x[0]+'</div><div class="rank-meta">'+x[1].c+' tarefa'+(x[1].c>1?'s':'')+' · máx '+x[1].max+'×</div></div>'
+      +'<div class="rank-val" style="color:var(--am)">'+x[1].max+'×</div></div>';
+  }).join('')||'<div style="font-size:11.5px;color:var(--t4);text-align:center;padding:8px">Sem dados</div>';
+  ss('prorroSub',prr.length+' registros');
+  var smap={'Prorrogado':'p-am','Atraso Crítico':'p-rd'};
+  document.getElementById('tbProrro').innerHTML=prr.length
+    ?prr.sort(function(a,b){return b.alt-a.alt;}).map(function(t){return '<tr>'
+      +'<td style="color:var(--t1);font-weight:500">'+(t.cliente||'–')+'</td>'
+      +'<td>'+(t.subetapa||'–')+'</td><td>'+(t.resp||'–')+'</td>'
+      +'<td><span class="pill p-ac">'+stageLabel(t.etapaAtual)+'</span></td>'
+      +'<td style="color:var(--t3);font-size:11px">'+(t.vencOrig instanceof Date?(t.vencOrig instanceof Date?t.vencOrig.toLocaleDateString('pt-BR'):t.vencOrig||'–'):t.vencOrig||'–')+'</td>'
+      +'<td style="font-weight:700;color:var(--am);font-variant-numeric:tabular-nums">×'+t.alt+'</td>'
+      +'<td><span class="pill '+(smap[t.status]||'')+'">'+t.status+'</span></td></tr>';}).join('')
+    :'<tr><td colspan="7" style="text-align:center;color:var(--t4);padding:28px">Sem prorrogações</td></tr>';
+}
+
+// ══════════════════════════════════════════
+// ETAPAS
+// ══════════════════════════════════════════
+function renderEtapas(){
+  var active=D.stages.filter(function(s){return !isInactive(s.etapa);});
+  var byEtapa={};
+  active.forEach(function(s){if(!byEtapa[s.etapa]) byEtapa[s.etapa]=[];byEtapa[s.etapa].push(s);});
+  var taskKeys=new Set(D.tasks.filter(function(t){return t.isOpen;}).map(function(t){return t.idProj||t.linha||t.cliente;}));
+  var total=active.length;
+  ss('etapasSub',total+' projetos ativos em '+Object.keys(byEtapa).length+' etapas');
+  var order=STAGE_ORDER.concat(Object.keys(byEtapa).filter(function(k){return !STAGE_ORDER.includes(k)&&!isInactive(k);}));
+  var sorted=order.filter(function(k){return byEtapa[k];}).map(function(k){return[k,byEtapa[k]];});
+  mkChart('cFunil',{type:'bar',data:{labels:sorted.map(function(x){return stageLabel(x[0]);}),datasets:[{label:'Projetos',data:sorted.map(function(x){return x[1].length;}),backgroundColor:sorted.map(function(x){return x[0]==='review'?'#F4524D':x[0]==='deliver'?'#F5A623':'#4F8BF9';}),borderRadius:5,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1A2038'},ticks:{color:'#8E97BE',font:{size:11},autoSkip:false,maxRotation:35}},y:{grid:{color:'#1A2038'},ticks:{color:'#545E82'}}}}});
+  var tempoMedio=calcTempoMedio(D.stages);
+  renderSem(tempoMedio,'semEtapas');
+  var projComTA=new Set(D.tasks.filter(function(t){return t.isOpen;}).map(function(t){return String(t.idProj).trim();}));
+  var ntData=sorted.map(function(x){return{k:x[0],n:x[1].filter(function(s){return !projComTA.has(String(s.id).trim());}).length};}).filter(function(x){return x.n>0;});
+  if(ntData.length) mkChart('cSemTarefaEtapa',{type:'bar',data:{labels:ntData.map(function(x){return stageLabel(x.k);}),datasets:[{label:'Sem tarefa',data:ntData.map(function(x){return x.n;}),backgroundColor:'#F5A623',borderRadius:4,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#8E97BE',font:{size:10},maxRotation:35}},y:{grid:{color:'#1A2038'},ticks:{color:'#545E82'}}}}});
+  mkChart('cDistOp',{type:'doughnut',data:{labels:sorted.slice(0,6).map(function(x){return stageLabel(x[0]);}),datasets:[{data:sorted.slice(0,6).map(function(x){return x[1].length;}),backgroundColor:['#4F8BF9','#24D49A','#F5A623','#F4524D','#9B7EF8','#1DCFEE'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#8E97BE',font:{size:10},boxWidth:10}}}}});
+  document.getElementById('tbEtapas').innerHTML=sorted.map(function(x){
+    var k=x[0],list=x[1],pct=total?Math.round(list.length/total*100):0;
+    var avgD=tempoMedio[k];
+    var noTask=list.filter(function(s){return !projComTA.has(String(s.id).trim());}).length;
+    var rLbl=avgD===undefined?'–':avgD<7?'Saudável':avgD<21?'Atenção':'Gargalo';
+    var rCls=avgD===undefined?'':avgD<7?'p-gr':avgD<21?'p-am':'p-rd';
+    var avgCol=avgD===undefined?'var(--t4)':avgD>21?'var(--rd)':avgD>7?'var(--am)':'var(--gr)';
+    return '<tr><td style="color:var(--t1);font-weight:500">'+(k==='review'||k==='deliver'?'🔴 ':'')+stageLabel(k)+'</td>'
+      +'<td style="font-size:10.5px;color:var(--t4);font-family:monospace">'+k+'</td>'
+      +'<td style="font-weight:700;font-family:var(--fh);font-variant-numeric:tabular-nums">'+list.length+'</td>'
+      +'<td><div style="display:flex;align-items:center;gap:7px"><span>'+pct+'%</span><div class="pb" style="width:60px"><div class="pb-fill" style="width:'+pct+'%;background:var(--ac)"></div></div></div></td>'
+      +'<td style="font-variant-numeric:tabular-nums;font-weight:500;color:'+avgCol+'">'+(avgD!==undefined?avgD+'d':'–')+'</td>'
+      +'<td style="color:'+(noTask>0?'var(--am)':'var(--t4)')+';font-variant-numeric:tabular-nums">'+noTask+'</td>'
+      +'<td>'+(rLbl&&rLbl!=='–'?'<span class="pill '+rCls+'">'+rLbl+'</span>':'–')+'</td></tr>';
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// VENDEDORES
+// ══════════════════════════════════════════
+function renderVendedores(){
+  var vMap={};
+  // Fonte primária: projects_report (Vendedor responsável)
+  D.stages.forEach(function(s){
+    var v=s.vendedor;if(!v||v.length<2) return;
+    if(!vMap[v]) vMap[v]={nome:v,projIds:new Set(),ativo:0,tarefas:0,atr:0,pr:0,inv:0,contratos:new Set()};
+    if(!isInactive(s.etapa)) vMap[v].projIds.add(s.id||s.cliente);
+    if(s.contrato&&String(s.contrato).trim()!==''&&String(s.contrato).trim()!=='0'&&s.inv>0){
+      var ck=String(s.contrato).trim();
+      if(!vMap[v].contratos.has(ck)){vMap[v].contratos.add(ck);vMap[v].inv+=s.inv;}
+    }
+  });
+  // Complementar com dados de tarefas
+  D.tasks.forEach(function(t){
+    var v=t.vendedor;if(!v||v.length<2) return;
+    if(!vMap[v]) vMap[v]={nome:v,projIds:new Set(),ativo:0,tarefas:0,atr:0,pr:0,inv:0,contratos:new Set()};
+    vMap[v].tarefas++;
+    if(t.isOpen) vMap[v].projIds.add(t.idProj||t.linha||t.cliente);
+    if(t.status==='Atrasado') vMap[v].atr++;
+    if(t.status==='Prorrogado'||t.status==='Atraso Crítico') vMap[v].pr++;
+  });
+  var list=Object.values(vMap).sort(function(a,b){return b.inv-a.inv;});
+  if(!list.length){document.getElementById('tbVend').innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--t4);padding:32px">Sem dados de vendedores. Verifique o campo "Vendedor responsável" no relatório de etapas.</td></tr>';return;}
+  var top8=list.slice(0,8);
+  mkChart('cVendFat',{type:'bar',data:{labels:top8.map(function(v){return v.nome.split(' ')[0];}),datasets:[{label:'Faturamento',data:top8.map(function(v){return v.inv;}),backgroundColor:'#24D49A',borderRadius:4,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return fmtMoeda(c.raw);}}}},scales:{x:{grid:{display:false},ticks:{color:'#8E97BE',font:{size:10}}},y:{grid:{color:'#1A2038'},ticks:{color:'#545E82',callback:function(v){return v>=1000?'R$'+(v/1000).toFixed(0)+'k':'R$'+v;}}}}}});
+  var byP=list.slice().sort(function(a,b){return b.projIds.size-a.projIds.size;}).slice(0,8);
+  mkChart('cVendCli',{type:'bar',data:{labels:byP.map(function(v){return v.nome.split(' ')[0];}),datasets:[{label:'Projetos',data:byP.map(function(v){return v.projIds.size;}),backgroundColor:'#4F8BF9',borderRadius:4,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#8E97BE',font:{size:10}}},y:{grid:{color:'#1A2038'},ticks:{color:'#545E82'}}}}});
+  document.getElementById('tbVend').innerHTML=list.map(function(v,i){
+    var medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+    var ticket=v.contratos.size>0?fmtMoeda(v.inv/v.contratos.size):'–';
+    return '<tr><td style="font-weight:700;color:var(--t3);font-family:var(--fh)">'+medal+(i+1)+'</td>'
+      +'<td style="color:var(--t1);font-weight:500">'+v.nome+'</td>'
+      +'<td style="font-variant-numeric:tabular-nums">'+v.projIds.size+'</td>'
+      +'<td style="font-variant-numeric:tabular-nums">'+v.tarefas+'</td>'
+      +'<td style="color:'+(v.atr>0?'var(--rd)':'var(--t3)')+';font-weight:'+(v.atr>0?700:400)+';font-variant-numeric:tabular-nums">'+v.atr+'</td>'
+      +'<td style="color:'+(v.pr>0?'var(--am)':'var(--t3)')+';font-variant-numeric:tabular-nums">'+v.pr+'</td>'
+      +'<td style="font-weight:700;color:'+(v.inv>0?'var(--gr)':'var(--t4)')+';font-variant-numeric:tabular-nums">'+(v.inv>0?fmtMoeda(v.inv):'–')+'</td>'
+      +'<td style="color:var(--t3)">'+ticket+'</td></tr>';
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// ETIQUETAS
+// ══════════════════════════════════════════
+function renderEtiquetas(){
+  var tagCounts={},tagProjs={},tagEtapas={};
+  D.tags.forEach(function(t){
+    var e=t.etiqueta||'–';
+    tagCounts[e]=(tagCounts[e]||0)+1;
+    if(!tagProjs[e]) tagProjs[e]=new Set();
+    tagProjs[e].add(t.linha||t.cliente);
+    if(!tagEtapas[e]) tagEtapas[e]=new Set();
+    var lbl=stageLabel(t.etapa);
+    if(lbl&&lbl!=='–') tagEtapas[e].add(lbl);
+  });
+  var total=D.tags.length;
+  var sorted=Object.entries(tagCounts).sort(function(a,b){return b[1]-a[1];});
+  document.getElementById('tagCloud').innerHTML=sorted.length
+    ?sorted.map(function(x){return '<div class="tag-bbl '+(selTags.has(x[0])?'sel':'')+'" onclick="toggleTag(this,\''+x[0].replace(/'/g,"\\'")+'\')">'+x[0]+'<span class="tag-ct">×'+x[1]+'</span></div>';}).join('')
+    :'<div style="color:var(--t4);font-size:11.5px">Carregue o relatório de etiquetas (tag_management_reports)</div>';
+  mkChart('cTagsRank',{type:'bar',data:{labels:sorted.slice(0,10).map(function(x){return x[0].length>20?x[0].slice(0,18)+'…':x[0];}),datasets:[{label:'Ocorrências',data:sorted.slice(0,10).map(function(x){return x[1];}),backgroundColor:'#9B7EF8',borderRadius:4,borderWidth:0}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1A2038'},ticks:{color:'#545E82'}},y:{grid:{display:false},ticks:{color:'#8E97BE',font:{size:11}}}}}});
+  var top3=sorted.slice(0,4).map(function(x){return x[0];});
+  var etSet=[...new Set(D.tags.map(function(t){return stageLabel(t.etapa);}).filter(function(e){return e&&e!=='–';}))].slice(0,8);
+  if(etSet.length&&top3.length){
+    var pal=['#9B7EF8','#4F8BF9','#F5A623','#24D49A'];
+    mkChart('cTagsEtapa',{type:'bar',data:{labels:etSet.map(function(e){return e.length>14?e.slice(0,12)+'…':e;}),datasets:top3.map(function(tag,i){return{label:tag.length>16?tag.slice(0,14)+'…':tag,data:etSet.map(function(e){return D.tags.filter(function(t){return t.etiqueta===tag&&stageLabel(t.etapa)===e;}).length;}),backgroundColor:pal[i],borderRadius:3,borderWidth:0};})},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8E97BE',font:{size:10},boxWidth:10}}},scales:{x:{grid:{display:false},ticks:{color:'#8E97BE',font:{size:10},maxRotation:35},stacked:true},y:{grid:{color:'#1A2038'},ticks:{color:'#545E82'},stacked:true}}}});
+  }
+  var filtered=selTags.size?sorted.filter(function(x){return selTags.has(x[0]);}):sorted;
+  ss('tagsDetailSub',filtered.length+' etiqueta'+(filtered.length!==1?'s':''));
+  document.getElementById('tbTags').innerHTML=filtered.length
+    ?filtered.map(function(x){
+        var tag=x[0],ct=x[1],projs=tagProjs[tag]?tagProjs[tag].size:0,pct=total?Math.round(ct/total*100):0;
+        var etapas=tagEtapas[tag]?[...tagEtapas[tag]].slice(0,3).join(', ')+(tagEtapas[tag].size>3?'…':''):'–';
+        return '<tr><td style="color:var(--t1);font-weight:500">'+tag+'</td><td>'+projs+'</td><td>'+ct+'</td><td style="font-size:11px;color:var(--t4)">'+etapas+'</td><td><div style="display:flex;align-items:center;gap:7px"><span>'+pct+'%</span><div class="pb" style="width:55px"><div class="pb-fill" style="width:'+pct+'%;background:var(--pu)"></div></div></div></td></tr>';
+      }).join('')
+    :'<tr><td colspan="5" style="text-align:center;color:var(--t4);padding:28px">Carregue o relatório de etiquetas</td></tr>';
+}
+function toggleTag(el,tag){
+  if(selTags.has(tag)){
+    selTags.delete(tag);
+    el.classList.remove('sel');
+  } else {
+    selTags.add(tag);
+    el.classList.add('sel');
+  }
+  renderEtiquetas();
+  // Se só uma etiqueta selecionada, mostrar clientes
+  if(selTags.size===1) showTagClients([...selTags][0]);
+  else clearTagClients();
+}
+
+function showTagClients(tag){
+  var records=D.tags.filter(function(t){return t.etiqueta===tag;});
+  var card=document.getElementById('tagClientsCard');
+  if(!records.length){card.style.display='none';return;}
+  document.getElementById('tagClientsTitle').textContent='Clientes com etiqueta: '+tag;
+  document.getElementById('tagClientsSub').textContent=records.length+' registro'+(records.length!==1?'s':'');
+  document.getElementById('tbTagClients').innerHTML=records.map(function(r){
+    var dataCriado=r.criado instanceof Date?r.criado.toLocaleDateString('pt-BR'):(r.criado||'–');
+    return '<tr>'
+      +'<td style="color:var(--t1);font-weight:500">'+(r.cliente||'–')+'</td>'
+      +'<td>'+(r.linha||'–')+'</td>'
+      +'<td><span class="pill p-ac">'+stageLabel(r.etapa)+'</span></td>'
+      +'<td>'+(r.vendedor||'–')+'</td>'
+      +'<td style="color:var(--t3);font-size:11px">'+dataCriado+'</td>'
+      +'</tr>';
+  }).join('');
+  card.style.display='';
+  // Scroll to card
+  setTimeout(function(){card.scrollIntoView({behavior:'smooth',block:'nearest'});},100);
+}
+
+function clearTagClients(){
+  document.getElementById('tagClientsCard').style.display='none';
+}
+
+// ══════════════════════════════════════════
+// IU
+// ══════════════════════════════════════════
+function renderIU(){
+  if(!D.iu.length){renderGauge(0);document.getElementById('tbIU').innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--t4);padding:28px">Carregue o relatório de IU</td></tr>';return;}
+  var avg=Math.round(D.iu.reduce(function(a,b){return a+b.iu;},0)/D.iu.length);
+  renderGauge(avg);
+  mkChart('cIUEvo',{type:'line',data:{labels:D.iu.map(function(d){return d.periodo||d.loja;}),datasets:[{label:'IU %',data:D.iu.map(function(d){return d.iu;}),borderColor:'#1DCFEE',backgroundColor:'rgba(29,207,238,.08)',fill:true,tension:.4,pointRadius:4,pointBackgroundColor:'#1DCFEE'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1A2038'},ticks:{color:'#545E82'}},y:{grid:{color:'#1A2038'},ticks:{color:'#545E82',callback:function(v){return v+'%';}},min:0,max:100}}}});
+  document.getElementById('tbIU').innerHTML=D.iu.map(function(row){
+    var lbl=row.iu>=90?'Excelente':row.iu>=75?'Bom':'Atenção';
+    var cls=row.iu>=90?'p-gr':row.iu>=75?'p-am':'p-rd';
+    var col=row.iu>=90?'var(--gr)':row.iu>=75?'var(--am)':'var(--rd)';
+    return '<tr><td style="color:var(--t1);font-weight:500">'+row.loja+'</td><td style="color:var(--t3)">'+row.periodo+'</td><td style="font-weight:800;color:'+col+';font-variant-numeric:tabular-nums">'+row.iu+'%</td><td><span class="pill '+cls+'">'+lbl+'</span></td></tr>';
+  }).join('');
+}
+function renderGauge(val){
+  var color=val>=90?'#24D49A':val>=75?'#F5A623':'#F4524D';
+  var el=document.getElementById('cGauge');if(!el) return;
+  if(CH.gauge) CH.gauge.destroy();
+  CH.gauge=new Chart(el,{type:'doughnut',data:{datasets:[{data:[val,100-val],backgroundColor:[color,'#111525'],borderWidth:0,circumference:180,rotation:270}]},options:{responsive:false,maintainAspectRatio:false,cutout:'78%',plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+  ss('gaugePct',val?val+'%':'–'); document.getElementById('gaugePct').style.color=color;
+  ss('gaugeLbl',val?(val>=90?'Excelente':val>=75?'Bom':'⚠️ Atenção'):'Sem dados');
+}
+
+// ══════════════════════════════════════════
+// HISTÓRICO
+// ══════════════════════════════════════════
+function renderHistorico(){
+  var sf=document.getElementById('hFiltLoja')?document.getElementById('hFiltLoja').value:'';
+  var tf=document.getElementById('hFiltTipo')?document.getElementById('hFiltTipo').value:'';
+  var h=S.history.slice();
+  if(sf) h=h.filter(function(x){return x.sid===sf;});
+  if(tf) h=h.filter(function(x){return x.t===tf;});
+  var tc={stages:'p-gr',tasks:'p-ac',tags:'p-am',iu:'p-pu'};
+  var tl={stages:'Etapas',tasks:'Tarefas',tags:'Etiquetas',iu:'IU'};
+  document.getElementById('histList').innerHTML=h.length
+    ?h.map(function(x){return '<div class="hist-row"><span class="pill '+(tc[x.t]||'p-ac')+'">'+(tl[x.t]||x.t)+'</span><div class="hist-info"><div class="hist-fn">'+x.fn+'</div><div class="hist-meta">'+fmtD(x.d)+' · '+x.rows+' registros</div></div><span style="font-size:10.5px;color:var(--ac)">'+x.sname+'</span></div>';}).join('')
+    :'<div style="color:var(--t4);font-size:11.5px;padding:20px;text-align:center">Nenhum upload registrado</div>';
+}
+
+// ══════════════════════════════════════════
+// EXPORT
+// ══════════════════════════════════════════
+function doExportExcel(){
+  var wb=XLSX.utils.book_new();
+  if(D.tasks.length) XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(D.tasks.map(function(t){return {Cliente:t.cliente,Projeto:t.linha,Contrato:t.contrato,Subetapa:t.subetapa,Responsável:t.resp,Etapa:stageLabel(t.etapaAtual),Status:t.status,'Venc.Original':t.vencOrig?(t.vencOrig instanceof Date?t.vencOrig.toLocaleDateString('pt-BR'):t.vencOrig||'–'):'',DiasAtraso:t.daysLate,Alterações:t.alt,Investimento:t.inv,Vendedor:t.vendedor};})),'Tarefas');
+  if(D.stages.length) XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(D.stages.map(function(s){return {ID:s.id,Cliente:s.cliente,Contrato:s.contrato,Etapa:stageLabel(s.etapa),Investimento:s.inv,Vendedor:s.vendedor,Loja:s.loja};})),'Etapas');
+  XLSX.writeFile(wb,'SOPHA_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  toast('Excel exportado','ok');
+}
+function doExportCSV(){
+  if(!D.tasks.length){toast('Sem dados de tarefas','err');return;}
+  var hdr=['Cliente','Projeto','Contrato','Subetapa','Responsável','Etapa','Status','Venc.Original','DiasAtraso','Alterações','Investimento','Vendedor'];
+  var rows=D.tasks.map(function(t){return[t.cliente,t.linha,t.contrato,t.subetapa,t.resp,stageLabel(t.etapaAtual),t.status,t.vencOrig?(t.vencOrig instanceof Date?t.vencOrig.toLocaleDateString('pt-BR'):t.vencOrig||'–'):'',t.daysLate,t.alt,t.inv,t.vendedor];});
+  var csv=[hdr].concat(rows).map(function(r){return r.map(function(v){return'"'+String(v||'').replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  var blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='SOPHA_'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(a.href);
+  toast('CSV exportado','ok');
+}
+function doPDF(){window.print();toast('Use Ctrl+P para salvar como PDF','ok');}
+
+window.addEventListener('load',init);
+</script>
+</body>
+</html>
